@@ -35,11 +35,10 @@ See [Your Sessions](./your-environments.md).
 
 EduIDE has three experience levels: **Beginner**, **Advanced** and **Expert**.
 They exist for every language.
-Beginner hides the terminal and some menus to keep the screen simple. Your
-exercise may pick a level for you.
+Beginner hides the terminal and some menus to keep the screen simple.
+Without a choice of yours or of your exercise, the IDE starts at Expert.
 
-If you need something you cannot see, click the level in the status bar at the
-bottom or open the **Experience Levels** menu, and pick a higher level.
+If you need something you cannot see, click the level in the status bar at the bottom or open the **Experience Levels** menu, and pick a higher level.
 
 ![Experience level picker with Beginner, Advanced and Expert](/img/student/getting-started/workspace-tour-04-level-picker.png)
 
@@ -51,7 +50,7 @@ Open **Terminal -> New Terminal**.
 
 ![Terminal menu with the New Terminal entry](/img/student/getting-started/workspace-tour-02-open-terminal-menu.png)
 
-Open the terminal and run:
+Run:
 
 ```bash
 pwd

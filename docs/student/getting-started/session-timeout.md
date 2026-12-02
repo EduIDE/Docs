@@ -20,16 +20,16 @@ These are the default limits.
 Your installation or template can use other values, so ask your tutor if you are not sure.
 The landing page shows the exact stop time under **Your sessions**.
 
-Input means typing, editing text, moving the cursor, switching editors and focusing the IDE window.
-Terminal output and background work do not count, so a long build does not keep a session alive.
-A closed tab counts as no input, and the session stops 60 minutes after your last one.
+Input means editing a file, moving the cursor, switching editors and focusing the IDE window.
+Typing in the terminal, terminal output and background work do not count, so a long build does not keep a session alive.
+A closed tab sends no input, so the session stops 60 minutes after your last input.
 
 Click **I am still here**, or just keep working, and the timer starts again.
 
 ## Your files
 
 If the status bar shows **Saved workspace**, your files stay and come back when you start again.
-A saved workspace is deleted after a time without use (14 days by default).
+A saved workspace is deleted after a time without use (15 days by default).
 See [Saved Workspaces and Temporary Sessions](./workspaces.md).
 
 :::warning Temporary sessions lose their files

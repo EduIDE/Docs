@@ -5,9 +5,9 @@ description: The spec-first REST API v1 of the EduIDE control plane service.
 
 # API Specification
 
-The service of the control plane serves a REST API under `/api/v1` on the service host. The landing page uses it, and so can your integration.
+The service serves a REST API under `/api/v1` on the service host. The landing page uses it, and so can your integration.
 
-The OpenAPI 3.1 file is the source of truth: [`api/openapi/v1.yaml`](https://github.com/EduIDE/EduIDE-control-plane/blob/main/api/openapi/v1.yaml). Server stubs and the TypeScript client are generated from it, so this repository keeps no hand-written copy. Open the file in any OpenAPI viewer for field-level detail. The reasons for the design are in [ADR 0010](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/adr/0010-rest-api-spec-first.md).
+The OpenAPI 3.1 file is the source of truth: [`api/openapi/v1.yaml`](https://github.com/EduIDE/EduIDE-control-plane/blob/main/api/openapi/v1.yaml). Server stubs and the TypeScript client are generated from it. Open it in any OpenAPI viewer for field-level detail. The reasons for the design are in [ADR 0010](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/adr/0010-rest-api-spec-first.md).
 
 ## Rules
 
@@ -20,7 +20,7 @@ The OpenAPI 3.1 file is the source of truth: [`api/openapi/v1.yaml`](https://git
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/status` | Public health summary, no token, cached for 15 seconds |
+| `GET` | `/status` | Public health summary, no token, cached for 15 seconds, rate limited per client IP |
 | `GET` | `/templates` | Templates of the deployment, each with `listed`, allowed persistence and allowed launch keys |
 | `GET` | `/templates/events` | Event stream of the template list |
 | `GET` | `/sessions` | Sessions of the calling user |
@@ -32,6 +32,7 @@ The OpenAPI 3.1 file is the source of truth: [`api/openapi/v1.yaml`](https://git
 | `DELETE` | `/workspaces/{name}` | Delete a workspace and its files, stopping a running session first |
 | `GET` | `/me/overview` | Workspaces and sessions merged for the "Your sessions" view |
 | `GET` | `/me/overview/events` | Event stream of the overview |
+| various | `/git/...`, `/sessions/{name}/git/repositories` | Git accounts (tag `git`), from 3.1.0, see [Git Accounts](./git-accounts) |
 | `GET` | `/admin/...` | Read-only admin API, see below |
 
 There is no performance endpoint and no endpoint that changes configuration. Admins change templates and pools through the installation chart.
@@ -45,7 +46,7 @@ There is no performance endpoint and no endpoint that changes configuration. Adm
 | `template` | Name of the template, required |
 | `persistence` | `none` (temporary session) or `volume` (saved workspace), within what the template allows |
 | `workspace` | Start on an existing workspace of the user, implies `volume` |
-| `data` | Launch data, only keys on the template allowlist, at most 8 KiB in total |
+| `data` | Launch data, only keys on the template allowlist with `source: Request`, at most 32 keys and 8 KiB in total (`payload-too-large`) |
 | `display` | Non-secret `title` and `source` shown in the overview |
 
 The launch is idempotent. A repeated request returns the existing session with `200`, a new one returns `201`. The key is template plus workspace, or for a temporary session template plus a hash of the launch data. A user may have `sessionsPerUser` sessions at once (default 3). Beyond that the answer is `session-limit-reached` with the list of running sessions. Launches are rate limited per user.
@@ -64,7 +65,7 @@ A user may have `workspaces.perUser` saved workspaces (default 20). Beyond that 
 
 ## Admin API and public status
 
-The read-only admin API under `/api/v1/admin/` powers the admin panel of the landing page. It answers 404 until the deployment configures an OIDC role for it, and 403 for users without the role. It shows owners only as a hash and launch data only as key names. The admin side is described in the [admin guide](/admins/intro). `GET /status` feeds the public status page and holds no user, session or host data.
+The read-only admin API under `/api/v1/admin/` powers the admin panel of the landing page. It answers 404 until the deployment configures an OIDC role for it, and 403 for users without the role. It shows owners only as a hash and launch data only as key names. The admin side is described in the [admin guide](/admins/intro). `GET /status` feeds the public status page and holds no user or session data. From 3.1.0 it lists the configured Git providers in `gitProviders`, see [Git Accounts](./git-accounts#the-status-contract-for-clients).
 
 ## Generated code
 

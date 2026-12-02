@@ -12,6 +12,7 @@ EduIDE collects as little personal data as it can. This page lists what exists, 
 Logs, traces and the admin API show a user as a pseudonym: an HMAC-SHA256 of the owner name with the salt of the deployment, 16 hex characters in logs.
 No name, e-mail address, token or cookie appears in logs, traces, metrics or status objects.
 Without the salt nobody can map a pseudonym back to a name. Keep the salt (`userSalt.secretName`) as secret as a password. With the salt and a list of names, you can compute the pseudonym of a user to follow a trace for support.
+The label `eduide.github.io/owner-hash` on sessions, workspaces, claimed pods and Git account Secrets is a plain SHA-256 of the owner name, not salted. It only makes names label-safe. Anyone who can read the namespace can match it against a list of names, so treat namespace read access as access to owner names.
 
 ## What is stored where
 
@@ -20,12 +21,13 @@ Without the salt nobody can map a pseudonym back to a name. Keep the salt (`user
 | Owner name on sessions and workspaces | Object spec in Kubernetes | While the object exists. Sessions go when they end, workspaces after their retention |
 | Workspace files | PVC (saved workspaces) | Retention after last use, default 14 days, plus 24 hours grace |
 | Files of temporary sessions | Pod filesystem | Until the session ends |
-| Launch data (repository URL, token) | Secret owned by the session | Deleted with the session. Memory only in the agent |
+| Launch data (repository URL, token) | Secret owned by the session | Deleted with the session. In the pod, held in memory by the agent |
 | Git account (encrypted token, login, id, name, no-reply e-mail) | Secret per user and provider, only with [Git accounts](../platform/git-accounts.md) | Until disconnect, or after the inactivity period (default 90 days). A use in a session restarts the period |
 | Logs | stdout of the components | Whatever your log stack keeps. Set it |
 | Metrics | Prometheus | Your Prometheus retention. No user labels |
 | Traces | Jaeger or your OTLP target | Your target retention |
 | Events | Kubernetes | About one hour |
+| Usage archive (aggregated, no user labels) | PersistentVolumeClaim, only with `usageArchive.enabled` | Until you delete it. `helm uninstall` keeps it |
 | Identity provider | Keycloak | Your realm policy |
 
 ## Trace contents

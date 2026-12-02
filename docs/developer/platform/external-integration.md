@@ -7,8 +7,8 @@ description: How Artemis and other systems start an EduIDE session, with the lin
 
 This page describes how an external system, primarily [Artemis](https://github.com/ls1intum/Artemis), starts an EduIDE session for a user.
 
-:::warning Artemis support is not merged yet
-The fragment link below depends on Artemis pull request [ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702). It is not merged upstream. Until it ships, Artemis does not send the repository URL with credentials, and a launch from Artemis does not clone automatically.
+:::note Artemis version
+Artemis builds the fragment link below from version 10.8 on ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
 :::
 
 ## Overview
@@ -23,7 +23,7 @@ Both end in the same `IDESession`. The browser reaches the IDE at `https://<inst
 ## The link contract
 
 ```
-https://<landing host>/?appDef=<template>&artemisUrl=<Artemis URL>#artemisToken=<token>&gitUri=<repository URL>
+https://<service host>/?appDef=<template>&artemisUrl=<Artemis URL>#artemisToken=<token>&gitUri=<repository URL>
 ```
 
 | Parameter | Where | Meaning |
@@ -36,7 +36,7 @@ https://<landing host>/?appDef=<template>&artemisUrl=<Artemis URL>#artemisToken=
 | `title` | query | Optional title shown in "Your sessions" |
 | `persistence` | query | Optional `none` or `volume`, if the template allows it |
 
-The token and the repository URL go in the **URL fragment**, which browsers do not send to servers. The service and the proxies in front of it never see the fragment.
+The token and the repository URL go in the **URL fragment**, which browsers do not send to servers.
 
 The landing page handles the fragment in this order:
 
@@ -46,7 +46,7 @@ The landing page handles the fragment in this order:
 4. After the login it launches the session and sends the values in the request body.
 5. It deletes the stored values when the launch is done.
 
-If `appDef` names a known template, the landing page launches at once, without a button click. An unknown name shows an error and starts nothing. The launch is idempotent, so a reload returns to the same session.
+If `appDef` names a known template, the landing page launches at once, without a button click. The launch is idempotent, so a reload returns to the same session. An unknown name shows an error and starts nothing. From 3.1.0, a link with `gitUri` but no known `appDef` shows a template picker instead: the listed templates that accept `GIT_URI`. The picker never forwards the Artemis token or URL.
 
 :::note Deprecated: query parameters
 Older links carry `?artemisToken=...` or `?gitUri=https://user:token@...` in the query. The landing page still reads them, moves them out of the URL before the login and logs a deprecation warning. Do not build new links this way. The query can end up in browser history and server logs. `appDef`, `artemisUrl`, `gitRef`, `title` and `persistence` stay in the query. A `?gitUri=` without credentials is still fine.
@@ -61,11 +61,11 @@ The service accepts only launch keys that the template lists in `injectableKeys`
 
 The rules for the usual keys:
 
-- `ARTEMIS_URL` and `GIT_URI` need `https` and a host in the deployment's `allowedHosts`. A host outside the list is refused, and the landing page names the host.
+- `ARTEMIS_URL` and `GIT_URI` need `https` and a host in the deployment's `allowedHosts`. From 3.1.0, the hosts of configured Git providers count as allowed for `GIT_URI` too. A host outside the list is refused, and the landing page names the host.
 - `GIT_URI` accepts user info only if the key rule sets `allowCredentials`, which needs the format `HTTPSURL`. Deployments set it only for templates that Artemis opens. The host allowlist and the `https` rule still apply.
 - `GIT_USER` and `GIT_MAIL` come from the token.
-- `ARTEMIS_TOKEN` has length and character limits.
-- `TEMPLATE` accepts only the build systems the template lists (`buildSystems` in the `eduide` chart).
+- `ARTEMIS_TOKEN` has the format `Token`: printable ASCII without whitespace, up to `maxLength`.
+- `TEMPLATE` accepts only the starter project ids the template lists (`buildSystems` in the `eduide` chart).
 
 An unknown key answers `400` with the code `unknown-key`. There is no way to make the control plane read other Secrets or ConfigMaps. The payload is at most 8 KiB.
 

@@ -9,10 +9,10 @@ description: Connect a Git account once to open private repositories and push fr
 Git accounts are new and marked as experimental in EduIDE. Details may still change.
 :::
 
-:::info Available from the EduIDE release that ships Git accounts
-Git accounts are not released yet, and only installations that enable them offer them.
-You have them when the profile menu on the start page has the entry **Git accounts**.
-Without that section, use the access token way in [Private Git Repositories](./private-repositories.md).
+:::info Only where your installation turns them on
+Git accounts come with EduIDE 3.1, and only installations that turn them on offer them.
+You have them when the profile menu on the landing page has the entry **Git accounts**.
+Without that entry, use the access token way in [Private Git Repositories](./private-repositories.md).
 :::
 
 You connect a GitHub or GitLab account once.
@@ -24,7 +24,7 @@ In the Artemis edition, Artemis handles your repository and login, see [Artemis 
 
 ## What it is for
 
-- Pick one of your repositories on the start page and open it.
+- Pick one of your repositories on the landing page and open it.
 - Open a private repository from a link.
 - Push to the repository your session was started with.
 - Use plain `git` commands in the terminal and the Source Control view.
@@ -34,12 +34,12 @@ A Git host that your installation does not list in the **Git accounts** dialog w
 
 ## Connect
 
-1. Open the start page of EduIDE and sign in.
+1. Open the landing page of EduIDE and sign in.
 2. Click your avatar at the top right and choose **Git accounts** (German: **Git-Konten**).
 
-   ![Profile menu of the start page with the entry Git accounts](/img/student/learning/git-accounts-01-profile-menu.png)
+   ![Profile menu of the landing page with the entry Git accounts](/img/student/learning/git-accounts-01-profile-menu.png)
 
-3. The dialog has one row per Git host, for example GitHub or the GitLab of your university. Click **Connect** (German: **Verbinden**) in the row of your host. Without a connected account, the start page also offers **Connect** buttons under **Your repositories**.
+3. The dialog has one row per Git host, for example GitHub or the GitLab of your university. Click **Connect** (German: **Verbinden**) in the row of your host. Without a connected account, the landing page also offers **Connect** buttons under **Your repositories**.
 4. The host asks you to sign in and to allow EduIDE. Read the list of permissions and confirm.
 5. The host sends you back to EduIDE. The page says "Account `<name>` connected" and takes you back. In the dialog, the row now reads "Connected as `<name>`".
 
@@ -51,10 +51,10 @@ You can also connect while a session runs. The new connection works within 3 sec
 
 ## Your repositories
 
-With a connected account, the start page shows **Your repositories** (German: **Deine Repositories**), tagged **Experimental**.
+With a connected account, the landing page shows **Your repositories** (German: **Deine Repositories**), tagged **Experimental**.
 It lists the repositories your account can reach, the most recently changed first.
 
-![Start page with the section Your repositories, a search field and a list of repositories](/img/student/learning/git-accounts-03-repository-list.png)
+![Landing page with the section Your repositories, a search field and a list of repositories](/img/student/learning/git-accounts-03-repository-list.png)
 
 - Type in **Search repositories** to narrow the list by name.
 - Click a repository. EduIDE shows the template choice for it and starts a session from there.
@@ -101,7 +101,7 @@ EduIDE limits the broad permission in practice:
 
 EduIDE stores the token encrypted in the cluster of your installation, in the control plane.
 It never enters your session, and logs do not contain it.
-Your installation is responsible for the data it handles. Read its privacy statement, linked in the footer of the start page.
+Your installation is responsible for the data it handles. Read its privacy statement, linked in the footer of the landing page.
 
 EduIDE keeps the connection while you use it.
 It revokes and deletes the connection after a period without use. Your installation sets the period. The default is 90 days.
@@ -121,10 +121,10 @@ Open it and sign in.
 Before the session starts, EduIDE checks the repository:
 
 - **This repository needs your `<Host>` account**: you are not connected, or the repository does not exist, or the link is wrong. Click **Connect**. After the connection, the start continues on the same link. You do not open the link again.
-- **No access to this repository**: the repository does not exist, or your connected account has no access to it. GitHub and GitLab answer the same way for both. Check the link and ask the owner for access. **Connect another account** replaces your connection: sign out at the Git host first, because the host remembers its login and would offer the same account again. **Back** returns to the start page.
+- **No access to this repository**: the repository does not exist, or your connected account has no access to it. GitHub and GitLab answer the same way for both. Check the link and ask the owner for access. **Connect another account** replaces your connection: sign out at the Git host first, because the host remembers its login and would offer the same account again. **Back** returns to the landing page.
 
 If the check itself fails, for example because the Git host is slow, EduIDE starts the session anyway.
-Lecturers find the link format in [Open a Repository from a Link](/instructor/course-operations/open-in-eduide-links#git-accounts).
+Instructors find the link format in [Open a Repository from a Link](/instructor/course-operations/open-in-eduide-links#git-accounts).
 
 If a link has no template, or one that does not exist, EduIDE shows **Open `<repository>`** and a list of templates.
 Choose one to start it with the repository.

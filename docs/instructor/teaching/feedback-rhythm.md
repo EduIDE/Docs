@@ -36,15 +36,15 @@ Say it again in week two.
 
 ## What EduIDE makes easier
 
-**No environment excuse.** Everyone has the same toolchain, so "it works on my
+**No setup excuse.** Everyone has the same toolchain, so "it works on my
 machine" stops being a category of feedback you have to give. The failure a
-student sees locally is the failure the grader sees.
+student sees in the session is the failure the grader sees.
 
 **A shorter path from feedback to fix.** The IDE is already open on the exercise;
 acting on a test failure does not require rebuilding a local setup first. In a
 lab, that can turn a week-long loop into a ten-minute one.
 
-**You can look at exactly what they have.** Because the environment is uniform,
+**You can look at exactly what they have.** Because the IDE is the same for everyone,
 "send me a screenshot" is usually enough to diagnose. There is no hidden local
 state.
 

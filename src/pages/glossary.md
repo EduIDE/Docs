@@ -21,7 +21,7 @@ The German column holds the wording of the German UI.
 | **Saved workspace** | Gespeicherter Workspace | Start mode: the session uses a workspace, files stay after it stops. | `persistence: volume` | |
 | **Temporary session** | Temporäre Session | Start mode: the session has no workspace, files are deleted when it stops. | `persistence: none` | temporary workspace |
 | **Instance** | - | One session pod with its agent, idle in a pool or claimed by a session. Internal term, not shown to students. | `eduide.github.io/instance` | session (for an idle pod), environment |
-| **Idle instance** | - | An instance in a pool that no session has claimed yet. | `state=idle` | idle session, prewarmed session, ready environment |
+| **Idle instance** | - | An instance in a pool that no session has claimed yet. | `eduide.github.io/state=idle` | idle session, prewarmed session, ready environment |
 | **Pool** | - | Idle instances of one template, kept ready so a session starts fast. Optional per template. | `IDEPool` | warm pool, app (pool scaler) |
 | **Claim** | - | Assigning an idle instance to a session. | `internal/claim` | |
 | **Release** | - | Ending a session and freeing its instance. Internal term of the claim protocol; user texts say stop. | | |
@@ -29,14 +29,14 @@ The German column holds the wording of the German UI.
 | **Language image** | - | IDE image for one language and toolchain, built in the repository `EduIDE` (for example `java-17`). | `images/<lang>` | variant, IDE variant |
 | **Edition** | - | Flavour of a language image: `artemis` (with the Artemis extension) or `standalone`. A template points to one edition of one language image. | `<lang>-<edition>` image tag | variant |
 | **Starter project** | Startprojekt | Example project inside an image that a session can open (for example Web or Node.js). | `variants`, `TEMPLATE` (image env) | project template, template |
-| **Installation** | Installation | One EduIDE setup with its own host, Keycloak realm and templates. | `environments/<host>` (deployment repo), `config.deployment` (Helm) | tenant, environment (in prose) |
+| **Installation** | Installation | One EduIDE setup with its own hosts, Keycloak realm and templates, in one namespace. | `environments/<host>` (deployment repo), `config.deployment` (Helm) | tenant, environment (in prose) |
 
 ## Starting and stopping
 
 | Term | Meaning | In code |
 |---|---|---|
 | **Start** | What a student does: start a session from a template. User texts say start, never launch. | `POST /api/v1/sessions` (launch) |
-| **Open** | Go to a running session. "Open in EduIDE" is the name of the Artemis link and button. | |
+| **Open** | Go to a running session. Artemis labels its button "Open online IDE" ("Online IDE öffnen"). "Open in EduIDE" is the name of the README badge and the browser extension. | |
 | **Stop** | A session ends: by the user, by the idle timeout or by the maximum session duration. | release |
 | **Delete** | Remove a workspace and its files for good. | |
 | **Idle timeout** | Time without activity after which a session stops. | `timeouts.idle` |
@@ -44,8 +44,8 @@ The German column holds the wording of the German UI.
 | **Maximum session duration** | Time after which a session stops even when active. | `timeouts.max` |
 | **Start strategy** | How a session got its instance: `warm-ready` (claimed a ready idle instance), `warm-starting` (claimed an idle instance that was still starting), `cold` (new pod). | `status.startStrategy` |
 
-The metric label `start_mode` (`eager`, `lazy`, `lazy_fallback`) and the API field `strategy` (`warm`, `cold`) are contracts and keep their values.
-`eager` covers `warm-ready` and `warm-starting`, `lazy` and `lazy_fallback` are `cold`.
+The metric label `start_mode` (`eager`, `lazy`, `lazy_fallback`, `none`) and the API field `strategy` (`warm`, `cold`) are contracts and keep their values.
+`eager` covers `warm-ready` and `warm-starting`, `lazy` and `lazy_fallback` are `cold`, and `none` means the session failed before a strategy was chosen.
 
 ## Hosts
 
@@ -63,11 +63,12 @@ Write component names in lower case in prose.
 
 | Term | Meaning |
 |---|---|
-| **control plane** | The Go system that runs EduIDE 3.x: operator, service, authz, agent, pool scaler, landing page. Repository `EduIDE-control-plane`. |
+| **control plane** | The Go system that runs EduIDE 3.x: operator, service, authz, agent, pool scaler, landing page and, from 3.1.0, git-proxy. Repository `EduIDE-control-plane`. |
 | **operator** | Reconciles templates, pools, sessions and workspaces. Always the component, never a person. |
-| **service** | REST API, OIDC login, launch and session events. |
+| **service** | REST API: verifies OIDC tokens, launches sessions, streams session events. |
 | **authz** | Decides at the gateway who may enter a session. |
 | **agent** | Sidecar in every instance, the only way into it. Checks the instance token and holds the launch data. |
+| **git-proxy** | From 3.1.0, only with Git providers configured. Adds the token of a connected Git account to the Git traffic of a session. |
 | **pool scaler** | Sets how many idle instances a pool keeps, for example ahead of an exercise release in Artemis. |
 | **landing page** | The web page where students start and open sessions. Not start page, dashboard or portal. |
 | **IDE** | The Theia-based editor in a session, built in the repository `EduIDE`. |

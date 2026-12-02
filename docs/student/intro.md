@@ -19,8 +19,8 @@ Terms such as template, session and workspace are defined in the [glossary](/glo
 ## What you get
 
 - A real IDE (built on Eclipse Theia) in seven languages: Java 17, Java 25, Python, JavaScript, C, Rust and Go.
-- A terminal, debugger, linting and a spell checker (English and German).
-- A saved workspace or a temporary session, depending on how you start. See [Saved Workspaces and Temporary Sessions](./getting-started/workspaces.md).
+- A terminal, a debugger and linting.
+- A saved workspace or a temporary session, depending on the template. See [Saved Workspaces and Temporary Sessions](./getting-started/workspaces.md).
 
 ## Limits
 
@@ -31,7 +31,7 @@ Terms such as template, session and workspace are defined in the [glossary](/glo
 - Your installation decides which languages you see and how many sessions you can run at the same time.
 
 :::info Your installation
-EduIDE is not tied to one institution. Your university or course runs its own installation, so the address, the login and the list of templates differ. TUM is one example. Ask your tutor for the address.
+Your university or course runs its own installation, so the address, the login and the list of templates differ. Ask your tutor for the address.
 :::
 
 ## How do I start?

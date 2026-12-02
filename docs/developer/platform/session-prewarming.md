@@ -33,14 +33,14 @@ An `IDEPool` belongs to one template. Helm owns the template and the pool scaler
 
 The operator keeps `max(minIdle, targetIdle)` idle instances, limited by `maxInstances` minus the claimed ones. It keeps none while the pool is under capacity pressure.
 
-Pool instances are bare pods, not Deployments. Each carries a hash of the template spec, the agent image and the placement. The pool replaces idle instances whose hash changed and never touches claimed pods. Each instance already has its Service, its route and its token Secret, so a claim changes labels only and the gateway does not change.
+Pool instances are bare pods, not Deployments. Each carries a hash of the template spec, the agent image, the placement and, from 3.1.0, the Git settings. The pool replaces idle instances whose hash changed, keeps the ready count up during the roll and never touches claimed pods. Each instance already has its Service, its route and its token Secret, so a claim changes labels only and the gateway does not change.
 
 ## Claim protocol
 
 The claim is lock-free. The Kubernetes API server is the arbiter ([ADR 0009](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/adr/0009-claim-protocol.md)).
 
 1. The service creates the `IDESession` and the launch data Secret.
-2. The session controller picks the oldest ready idle instance of the pool from its cache.
+2. The session controller picks the oldest ready idle instance of the pool from its cache (with `warm-starting`, the oldest starting one).
 3. It patches the pod labels (`state=claimed`, session and owner hash) with the pod's `resourceVersion` as precondition.
 4. A conflict means another worker won. The controller takes the next candidate. There are no locks and no double assignment.
 5. After a successful patch the operator sends one `POST /v1/claim` to the agent with the launch data. The agent keeps it in memory.

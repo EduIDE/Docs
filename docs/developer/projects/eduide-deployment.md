@@ -5,35 +5,35 @@ sidebar_label: EduIDE Deployment
 
 # EduIDE Deployment
 
-## Overview
+The **EduIDE Deployment** repository describes every installation and deploys it with GitHub Actions and Helm. It holds no application code and no chart templates: the charts come from [EduIDE-Helm](https://github.com/EduIDE/EduIDE-Helm) through the OCI registry `ghcr.io/eduide/charts`.
 
-The **EduIDE Deployment** repository is the central hub for the infrastructure-as-code (IaC) of the EduIDE ecosystem. It manages the automated deployment of the EduIDE platform (the [control plane](/developer/projects/eduide-control-plane), the landing page and the IDE images) to various Kubernetes clusters using GitHub Actions and Helm. This ensures that students and developers have access to a reliable, browser-based IDE environment across production, staging, and testing tiers.
+## Layout
 
-## Key Features
+| Path | Content |
+| --- | --- |
+| `clusters/<name>.yaml` | A cluster: storage, gateway class, runner |
+| `environments/<host>/env.yaml` | How an installation is deployed: cluster, namespace, stack, chart version |
+| `environments/<host>/values.yaml` | How the chart is configured for it: hosts, gateway routing, Keycloak, branding |
+| `environments/_base-go.yaml` | Chart values shared by all installations on the Go stack (3.x) |
+| `environments/_base.yaml` | Chart values shared by installations on the Java stack (2.x) |
+| `schemas/` | JSON schemas for the manifests |
 
-- **Automated CI/CD**: Seamless deployment pipelines using GitHub Actions for various branches and installations.
-- **Environment Management**: One directory per installation under
-  `environments/`, split into `env.yaml` (how it is deployed) and `values.yaml`
-  (how the chart is configured).
-- **No chart source.** The charts live in
-  [EduIDE-Helm](https://github.com/EduIDE/EduIDE-Helm) and are pulled from the
-  OCI registry. The installation chart installs one deployment per namespace.
-  See [Releases and Dependencies](/developer/guides/releases-and-dependencies).
-- **GitOps Workflow**: Deployments are managed through Git with approval gates. Only `e2e` follows `main` automatically; staging and every other installation are deployed by hand with the `Deploy environment` workflow.
-- **Authentication Integration**: Per installation, the OIDC realm and clients that the gateway uses for the login.
+Each installation is one namespace on one cluster and is named after its host name. `spec.platform.stack` in `env.yaml` picks the stack. All installations run the Go stack except Mannheim, which still runs the Java stack.
 
-## Technical Details
+## Workflows
 
-- **Infrastructure**: Kubernetes (K8s)
-- **Deployment Tooling**: Helm 3.x, GitHub Actions
-- **Configuration**: YAML (Helm values)
-- **Monitoring**: Prometheus, Grafana
-- **Authentication**: Keycloak
-- **Networking**: Gateway API with Envoy Gateway, one certificate per host name
+| Workflow | Does |
+| --- | --- |
+| **Deploy environment** (`deploy-dispatch.yml`) | Deploys one installation by hand, optionally with preview tags, see [Deploying Pull Requests](/developer/guides/deploying-pull-requests) |
+| **Deploy e2e and test** (`deploy-e2e.yml`) | Deploys the e2e installation after a push to `main` that touches installations, clusters, scripts or deploy workflows, and on a `component-main-updated` dispatch. It is the only installation that follows `main`. |
+| **Deploy staging** (`deploy-staging.yml`) | Deploys staging by hand |
+| **Rollback** (`rollback.yml`) | Undoes a bad deploy |
+| **Bootstrap cluster** (`bootstrap-cluster.yml`) | Installs the cluster part (on the Go stack the CRD chart) |
+| **Validate environments** (`validate.yml`) | Validates the schemas and renders every installation |
 
-## Integration
+Every deploy checks which cluster it reached, shows a `helm diff`, runs `helm upgrade --wait --atomic` and prints a summary read back from the cluster. A deploy of e2e then calls the functional tests of [Theia Scale Tests](/developer/projects/theia-scale-tests).
 
-**EduIDE Deployment** provides the foundation upon which all other EduIDE projects run. It coordinates the deployment of the control plane, the IDE templates (using images built in [EduIDE](/developer/projects/eduide)), and the necessary supporting services like the [EduIDE Shared Cache](/developer/projects/eduide-shared-cache), monitoring, and authentication. It is directly used to manage the environments that the [Theia Scale Tests](/developer/projects/theia-scale-tests) project targets.
+Secrets such as the kubeconfig and the OIDC client secret live in GitHub Environments, never in a file. Production moves only when someone bumps `chartVersion` in its `env.yaml` (or ticks the Renovate bump) and then runs **Deploy environment**. Merging alone deploys nothing.
 
 ## Repository
 

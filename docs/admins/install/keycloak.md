@@ -1,16 +1,17 @@
 ---
 title: Setting Up Keycloak
-description: An import file for the quick way, and step by step with screenshots - the realm, the eduide client, its redirect URIs, the admin role, a group, a user, lean token mappers and the token check.
+description: An import file for the quick way, and step by step with screenshots - the realm, the eduide client, its redirect URIs, the admin role, a group, a user, lean token mappers, the token check and a separate gateway client.
 ---
 
 # Setting Up Keycloak
 
-EduIDE needs one realm, one client and, for the admin panel, one role.
-This page sets them up in the Keycloak admin console, step by step.
+EduIDE needs one realm, one public client for the landing page and, for the admin panel, one role.
+The gateway in front of the sessions can share that client or use a [separate confidential client](#separate-gateway-client).
+Steps 1 to 8 set up the shared client in the Keycloak admin console. The separate gateway client is recommended, and [Git accounts](../platform/git-accounts.md) require it.
 The screenshots come from Keycloak 26 with the example hosts of [Installing EduIDE](installing.md): `eduide.example.org` for the landing page and `instance.eduide.example.org` for the sessions.
 Replace them with your hosts.
 
-What the deployment takes from Keycloak:
+What the installation takes from Keycloak:
 
 | Keycloak | Value in the installation chart |
 |---|---|
@@ -43,7 +44,7 @@ Add your hosts to the existing client by hand instead.
 
 ## 1. Create the realm
 
-Use one realm per deployment, or a realm you already have.
+Use one realm per installation, or a realm you already have.
 Open **Manage realms**, click **Create realm** and enter the name.
 
 ![Keycloak Create realm dialog with the realm name eduide](/img/admins/keycloak/create-realm.png)
@@ -61,15 +62,15 @@ The name is only a label.
 
 ![Create client, General settings: client type OpenID Connect, client ID eduide, name EduIDE](/img/admins/keycloak/client-general-settings.png)
 
-**Capability config:** leave **Client authentication** off and keep only **Standard flow**.
+**Capability config:** leave **Client authentication** off and keep only **Standard flow**. Set the PKCE method to `S256`, because the landing page always uses it (**PKCE Method** here, or in older versions **Advanced**, **Proof Key for Code Exchange Code Challenge Method**).
 
 ![Create client, Capability config: Client authentication off, only Standard flow checked](/img/admins/keycloak/client-capability-config.png)
 
-The landing page signs in in the browser and has no secret, so the shared client must be public.
+The landing page signs in in the browser and has no secret, so the client must be public.
 A confidential client rejects the sign-in of the landing page.
 The gateway still sends a client secret, because Envoy Gateway requires one.
 Keycloak does not check it for a public client, but the Secret `eduide-oidc` must exist with a non-empty `client-secret`.
-If you want Keycloak to check the gateway's secret, use a [separate gateway client](#separate-gateway-client).
+A [separate gateway client](#separate-gateway-client) makes Keycloak check it.
 
 **Login settings:**
 
@@ -203,9 +204,10 @@ Then set the values from the table at the top and continue with [Installing EduI
 
 ## Separate gateway client
 
-A second, confidential client for the gateway lets Keycloak check the gateway's secret.
-It is optional.
-The upcoming Git accounts feature requires it.
+A second, confidential client for the gateway is recommended, and [Git accounts](../platform/git-accounts.md) require it.
+With one shared public client, script in a session can run its own login against Keycloak, because the client has a redirect URI on the instance host and no secret. It then gets a token that the API accepts as the user.
+With a confidential gateway client, the code exchange needs the secret, which only the gateway holds, and the API rejects the gateway's tokens, because their `azp` is not in `oidc.clientIDs`.
+The background is in [session access](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/architecture/session-access.md) of the control plane.
 
 :::warning Keep the shared client public
 The client `eduide` stays public.
@@ -213,13 +215,13 @@ Never switch it to confidential.
 The landing page has no secret, and Keycloak then rejects every landing page login with `unauthorized_client`.
 :::
 
-Follow the steps in this order.
-Every login keeps working after each step, because the shared client keeps its redirect URI until the gateway no longer uses it.
+Follow the steps in this order. The landing page login keeps working at every step.
+The procedure is not yet tested on a real installation, so try it on a test realm first.
 
-1. Create the new client, for example `eduide-gateway`, with **Client authentication** on and only **Standard flow**. Give it the valid redirect URI `https://instance.eduide.example.org/oauth2/callback` and no web origin. For small tokens give it the mappers `username` and `email` and the same scope setup as `eduide`. Nothing uses the client yet. Check that Keycloak saved it.
+1. Create the new client, for example `eduide-gateway`, with **Client authentication** on and only **Standard flow**. Direct access grants, implicit flow and service accounts stay off. Give it exactly one valid redirect URI, `https://instance.eduide.example.org/oauth2/callback`, and no web origin. For small tokens give it the mappers `username` and `email` and the same scope setup as `eduide`. Nothing uses the client yet.
 2. Copy the secret from its tab **Credentials** into a file and replace the Secret `eduide-oidc` from it. `kubectl create secret` fails when the Secret exists, so apply a generated manifest instead: `kubectl -n eduide-<deployment> create secret generic eduide-oidc --from-file=client-secret=<path-to-file> --dry-run=client -o yaml | kubectl apply -f -`. Never put the secret into Git. Check that the Secret exists and its `client-secret` is not empty.
-3. Set `oidc.gatewayClientID: eduide-gateway` and deploy. `oidc.clientIDs` and the landing page keep `eduide`. Check in a private window: sign in on the landing page, start a session and open the IDE.
-4. Only after step 3 works, remove the redirect URI `https://instance.eduide.example.org/oauth2/callback` from the client `eduide`. Keep its entries for the landing page and leave **Client authentication** off. Check again in a private window: sign in, start a session, open the IDE.
+3. Set `oidc.gatewayClientID: eduide-gateway` and deploy. `oidc.clientIDs` and the landing page keep `eduide`. Every open IDE tab has to sign in once more, because the gateway cookie carries the old client as audience. Running sessions keep running. Pick a quiet time, outside lectures and exams. Check in a private window: sign in on the landing page, start a session and open the IDE.
+4. Only after step 3 works, remove the redirect URI `https://instance.eduide.example.org/oauth2/callback` and any web origin of the instance or webview host from the client `eduide`. Keep its entries for the service host and leave **Client authentication** off. Check again in a private window: sign in, start a session, open the IDE.
 
 The webview host needs no entry in either client.
 The gateway always returns to the instance host, so the sign-in callback never happens on the webview host.

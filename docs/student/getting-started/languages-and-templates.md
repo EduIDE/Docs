@@ -1,6 +1,6 @@
 ---
 title: Languages and Starter Projects
-description: Which languages EduIDE offers, what a starter project contains, and how formatting and spell checking work.
+description: Which languages EduIDE offers, what a starter project contains, and which tools every language includes.
 ---
 
 # Languages and Starter Projects
@@ -25,7 +25,7 @@ Each language comes in two editions.
 You rarely choose between them, because the way you start decides:
 
 - **Artemis edition.** It opens from an Artemis exercise through **Open online IDE**. It includes the Artemis view and Iris, the Artemis assistant. It does not appear as a tile on the landing page.
-- **Standalone edition.** It opens from a tile on the landing page. It has no Artemis view. Git credentials you enter are kept in memory for 3 hours.
+- **Standalone edition.** It opens from a tile on the landing page. It has no Artemis view. Git keeps credentials you enter in memory for 3 hours.
 
 Both editions have the same toolchain and the same starter projects.
 See [Artemis or Standalone?](./artemis-or-standalone.md) for the differences, and [Private Git Repositories](../learning/private-repositories.md) for working with your own repository.
@@ -38,16 +38,16 @@ A starter project only fills an empty project folder.
 If you pick one in a saved workspace that already has files, EduIDE does not replace them.
 If the session also clones a repository, the starter project is not applied, even in an empty project folder.
 
-Without a repository, each starter project has its own saved workspace.
+In a saved workspace without a repository, each starter project has its own workspace.
 Picking **Node.js**, **Web** or **Empty project** gives three separate workspaces, and picking the same one again resumes it.
-With the next release, the entry under **Your sessions** carries the name of the starter project, for example "Web" or "Node.js".
+The entry under **Your sessions** carries the name of the starter project, for example "Web" or "Node.js".
 
 | Language | Starter projects |
 |---|---|
 | Java 17, Java 25 | Maven, Gradle |
 | C | Make, Bazel |
 | Python | Python |
-| JavaScript | Node (TypeScript), Web (TypeScript) |
+| JavaScript | Node.js, Web (both TypeScript) |
 | Rust | Cargo |
 | Go | Go |
 
@@ -56,12 +56,12 @@ See [Start from Artemis](./start-from-artemis.md).
 
 ## What every language includes
 
-- a **spell checker** for English and German that marks typos in comments and text
-- **Error Lens**, which shows errors and warnings next to the line they belong to
+- **Error Lens**, which shows errors, and depending on the level also warnings, next to the line they belong to
 - **EditorConfig** support, so the formatting rules of a project apply automatically
+- a **spell checker** for English and German, off by default to save memory. Turn it on with the setting `"cSpell.enabled": true`
 
 In the Python workspace, **Ruff** formats your code every time you save a file, in the Beginner and Advanced levels.
-The Python image also ships `numpy`, `pandas`, `matplotlib`, `uv` and `ruff`.
+The Python image also ships `pytest`, `numpy`, `pandas`, `matplotlib`, `uv` and `ruff`.
 
 ## Preview HTML files
 
@@ -72,7 +72,7 @@ To see an HTML page while you edit it:
    Alternatively, right-click the file in the Explorer and choose **Open With**, then **Preview**.
 
 The preview opens next to your code inside the IDE.
-The old **Live Preview** extension is no longer part of EduIDE. The preview does not refresh itself: reload the preview after a change.
+It does not refresh itself: reload the preview after a change.
 
 ## Next step
 

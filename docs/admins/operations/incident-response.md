@@ -1,11 +1,12 @@
 ---
 title: Incident Response
-description: Triage sequence and runbooks for slow launches, empty pools, authz errors, gateway backlog and lost workspace volumes.
+description: Triage sequence and runbooks for slow starts, empty pools, authz errors, gateway backlog and lost workspace volumes.
 ---
 
 # Incident Response
 
-Replace `<ns>` with the namespace of the deployment. The runbooks here summarize the ones in the control plane repository, [docs/operations](https://github.com/EduIDE/EduIDE-control-plane/tree/main/docs/operations), which are the source of truth.
+Replace `<ns>` with the namespace of the installation and `<cp>` with `<release>-eduide-control-plane` (`eduide-eduide-control-plane` for the release name `eduide`), the prefix of every control plane Deployment.
+The runbooks here summarize the ones in the control plane repository, [docs/operations](https://github.com/EduIDE/EduIDE-control-plane/tree/main/docs/operations), which are the source of truth.
 
 ## Triage
 
@@ -13,11 +14,11 @@ Replace `<ns>` with the namespace of the deployment. The runbooks here summarize
 2. `kubectl -n <ns> get pods`. Are operator, service and authz `Ready`?
 3. Look at the metrics: start time, failures, claims, capacity pressure ([Monitoring](monitoring-basics.md)).
 4. Take one affected session and read it: `kubectl -n <ns> describe idesession <name>`. Events, `status.errorCode` and `status.message` usually name the cause.
-5. Open the trace of that launch in Jaeger by `eduide.session=<name>`.
+5. Open the trace of that start in Jaeger by `eduide.session=<name>`.
 
 Never copy launch data from Secrets into tickets or chats. Logs and traces contain none; if you find one, treat it as a bug.
 
-## Slow launch
+## Slow start
 
 Symptom: users wait longer than the budget (warm under 2 s, cold under 30 s at p95), or sessions end in `Failed`.
 
@@ -45,13 +46,13 @@ Failed sessions carry a stable `errorCode`:
 | `template-not-found` | The template does not exist | Check the template name in the values |
 | `workspace-not-found` | The workspace does not exist | It may have expired |
 | `workspace-lost` | The volume of a saved workspace is gone | [Workspace volume lost](#workspace-volume-lost) |
-| `start-failed` | Pod or agent failed | Read `status.message`, pod logs and events. Image errors such as a wrong name or a missing manifest fail after 60 seconds |
+| `start-failed` | Pod or agent failed | Read `status.message`, pod logs and events. Errors that waiting does not fix (wrong image name, missing manifest, denied pull, crash loop) fail after 60 seconds, other pull errors after 10 minutes |
 
-Users at the per-user limit get `session-limit-reached` from the API. That is not a fault.
+A failed session stays 10 minutes, so the landing page can show the error. Users at the per-user limit get `session-limit-reached` from the API. That is not a fault.
 
 ## Pool is empty
 
-Symptom: launches are cold instead of warm, sessions show `startStrategy: cold` or `warm-starting`, users wait at the start of an exam.
+Symptom: starts are cold instead of warm, sessions show `startStrategy: cold` or `warm-starting`, users wait at the start of an exam.
 
 Look at `eduide_pool_instances` (`idle_ready` at 0 while `claimed` is high), `eduide_claim_total{result="empty"}` rising and `eduide_capacity_pressure`.
 
@@ -65,13 +66,14 @@ kubectl -n <ns> get events --sort-by=.lastTimestamp | tail -30
 | Cause | Sign | Fix |
 |---|---|---|
 | Target too low for the burst | `idleReady` 0, `targetIdle` equals `minIdle` | Raise `minIdle` before an exam. Check that the pool scaler runs |
-| Pool scaler down or overridden | Annotation `scaler-override` on the `IDEPool`, no scaler pod | Restart the scaler or remove the annotation |
+| Pool scaler down or overridden | Annotation `scaler-mode` or `scaler-override` on the `IDEPool`, no scaler pod | Restart the scaler or remove the annotation |
 | Capacity pressure | `eduide_capacity_pressure` is 1, pods unschedulable | Add nodes or quota. The operator keeps pools of that node pool at 0 idle and fails sessions with `capacity-exhausted` after 45 seconds |
-| Idle instances not ready | `idleStarting` high | Image pull slow or failing: check the registry and enable prepull. Agent not ready: check the agent log |
+| Idle instances not ready | `idleStarting` high | Image pull slow or failing: check the registry and enable prepull (`config.placement.prepull.enabled`). Agent not ready: check the agent log |
 | `maxInstances` reached | `replicas` equals `maxInstances` | Raise `maxInstances` |
 | Session has a saved workspace | `startStrategy: cold` | Expected, saved workspaces always start cold |
+| Lost claims | `eduide_claim_total{result="conflict"}` very high | Normal in a burst. If it stays high, report it |
 
-Emergency scale without the scaler: `kubectl -n <ns> scale idepool <pool> --replicas=<n>`.
+Emergency scale: see [Pool scaler](../platform/templates-and-pools.md#pool-scaler).
 
 ## Authz errors
 
@@ -79,22 +81,24 @@ Symptom: users get 403 or a redirect loop on `https://<instance host>/<instance 
 
 ```bash
 kubectl -n <ns> get pods -l app.kubernetes.io/component=authz
-kubectl -n <ns> logs deploy/<authz> --since=15m
+kubectl -n <ns> logs deploy/<cp>-authz --since=15m
 kubectl -n <ns> get idesession <name> -o jsonpath='{.status.phase}{" "}{.status.instance}{" "}{.spec.owner}{"\n"}'
-kubectl -n <ns> get securitypolicy,httproute
+kubectl -n <ns> get securitypolicy
+kubectl -n <ns> get httproute -l eduide.github.io/route=session
 ```
 
 Log lines carry the decision reason and the trace id, never tokens or cookie values.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| 403 for the owner right after launch | Session not yet `Ready` in the authz cache | Wait a second. If it stays, check RBAC and `/readyz` of authz |
+| 403 for the owner right after the start | Session not yet `Ready` in the authz cache | Wait a second. If it stays, check RBAC and `/readyz` of authz |
 | 403 for the owner, session `Ready` | `spec.owner` differs from the token claim `oidc.userClaim` | Compare the claim in the token with `spec.owner`. Fix `userClaim` or the Keycloak mapper |
 | 403 for everyone | authz internal error (it fails closed) or the session is being deleted | Read the authz logs, restart authz, check `oidc.issuerURL` and `oidc.gatewayClientID` |
 | 403 for a foreign user | Expected | None |
-| Redirect loop | Token invalid: wrong audience, issuer mismatch, clock skew | Check the gateway client id and the node time |
+| Redirect loop | Token invalid: audience is not `oidc.gatewayClientID`, issuer mismatch, clock skew | Check the gateway client id and the node time |
 | Redirect loop after login | Cookie not sent: wrong cookie domain or too large | Check the SecurityPolicy cookie domain covers the instance host |
 | `/oauth2/callback` returns 404 | The `/oauth2/` route is missing | Check the route and the redirect URI of the gateway client |
+| No access check happens | The route lacks the label `eduide.github.io/route=session`, so the SecurityPolicy does not select it | The operator sets the label. Never edit routes by hand |
 | Nobody reaches a new IDE | Both authz replicas down | Check pods and the PodDisruptionBudget, restart. Open WebSockets stay up |
 | JWKS errors in logs | authz cannot reach the identity provider | Check egress policy and DNS |
 
@@ -130,19 +134,23 @@ Symptom: an `IDEWorkspace` shows `Ready=False` with reason `VolumeLost`. Startin
 Cause: the volume claim of a workspace that held data no longer exists, for example after a manual delete. The operator does not create a new empty claim, because the user would silently lose the old files.
 
 1. Restore the PVC under the name in `status.claimName` (from a snapshot or a PersistentVolume that still exists). The operator sets `Ready=True` again.
-2. Or give up the data: `kubectl -n <ns> delete ideworkspace <name>`. The next launch creates a fresh workspace.
+2. Or give up the data: `kubectl -n <ns> delete ideworkspace <name>`. The next start creates a fresh workspace.
+
+## Git accounts
+
+For Git errors in sessions see [When something fails](../platform/git-accounts.md#when-something-fails) and the [git-proxy runbook](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/operations/git-proxy.md).
 
 ## Logs
 
 One JSON line per event on stdout. Raise one component to debug for a short time:
 
 ```bash
-kubectl -n <ns> set env deploy/<release>-eduide-control-plane-authz LOG_LEVEL=debug
-kubectl -n <ns> set env deploy/<release>-eduide-control-plane-authz LOG_LEVEL=info
+kubectl -n <ns> set env deploy/<cp>-authz LOG_LEVEL=debug
+kubectl -n <ns> set env deploy/<cp>-authz LOG_LEVEL=info
 ```
 
 The next `helm upgrade` resets the value. Logs never contain tokens, cookies, launch data values, owner names or e-mail addresses.
 
 ## After the incident
 
-Write down what happened, the time window and what fixed it, in an issue of your deployment repository. Check whether an alert or a threshold should change.
+Write down what happened, the time window and what fixed it in an issue of your deployment repository. Check whether an alert or a threshold should change.

@@ -16,12 +16,12 @@ The tile on the landing page shows it, and the status bar in the IDE shows **Tem
 
 A saved workspace started without a repository belongs to one starter project.
 Picking **Node.js**, **Web** or **Empty project** gives each its own workspace, and picking the same again resumes it.
-With the next release, its entry under **Your sessions** carries the name of the starter project, for example "Web" or "Node.js".
+Its entry under **Your sessions** carries the name of the starter project, for example "Web" or "Node.js".
 
 ## How long a saved workspace is kept
 
 A saved workspace is deleted a number of days after you last used it.
-The default is 14 days, and your installation or the template can set another value.
+By default, that is 15 days: 14 days of retention plus one day of grace. Your installation or the template can set another retention.
 Starting the workspace again resets the time.
 A workspace is never deleted while a session of it is running.
 

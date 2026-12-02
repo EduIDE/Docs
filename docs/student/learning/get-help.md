@@ -13,12 +13,12 @@ Try [Troubleshooting](./troubleshooting.md) first.
 
 | Problem | Where to go |
 |---|---|
-| The start page, signing in, starting or stopping environments, saved workspaces, the status page | Issues of the platform: `https://github.com/EduIDE/EduIDE-control-plane/issues` |
+| The landing page, signing in, starting or stopping sessions, saved workspaces, the status page | Issues of the platform: `https://github.com/EduIDE/EduIDE-control-plane/issues` |
 | Inside the IDE: editor, terminal, languages, extensions, templates | Issues of the IDE: `https://github.com/EduIDE/EduIDE/issues` |
 | Your exercise, grading, deadlines, access to your installation | The contact of your course |
 
 In the IDE, **Help -> Report Issue** opens the IDE issue tracker.
-The **Report a bug** link in the footer of the start page opens the tracker that your installation configures, by default the platform tracker above.
+The **Report a bug** link in the footer of the landing page opens the tracker that your installation configures, by default the platform tracker above.
 You need a GitHub account to open an issue.
 
 :::warning Issues are public

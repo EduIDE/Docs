@@ -5,18 +5,14 @@ description: Clone, commit and push a private GitHub or GitLab repository in the
 
 # Private Git Repositories
 
-:::warning Experimental
-Git accounts are new and marked as experimental in EduIDE. Details may still change.
-:::
-
 This page is for the **standalone edition**, the sessions you start from a tile on the landing page.
 In the Artemis edition, Artemis handles your repository and login, and you do not need any of this.
 See [Artemis or Standalone?](../getting-started/artemis-or-standalone.md) if you are not sure which one you use.
 
-:::info Does your start page offer Connect?
-From the EduIDE release that ships Git accounts, some installations let you connect your GitHub or GitLab account once.
+:::info Does your landing page offer Git accounts?
+From EduIDE 3.1 on, some installations let you connect your GitHub or GitLab account once.
 Then you do not need a token: open your private repository from a link and push without typing anything.
-Look for the entry **Git accounts** in the profile menu (your avatar, top right) of the start page.
+Look for the entry **Git accounts** in the profile menu (your avatar, top right) of the landing page. Git accounts are experimental.
 If the dialog lists your Git host, read [Connect Your GitHub or GitLab Account](./connect-git-account.md) instead of this page.
 Stay here when the entry is missing, or when your host is not in the dialog. The token way below always works.
 :::
@@ -104,8 +100,8 @@ If the project folder already has files, EduIDE says so and clones nothing.
 
 :::tip A link opens public repositories only
 A link from your tutor can clone a public repository for you.
-For a private repository, the clone fails with a message that the host "did not accept the access".
-Start a standalone session with **Empty project** instead and use **Clone Repository** as described above.
+For a private repository, the clone fails with "Could not clone ...: it is private or does not exist."
+Use **Clone Repository** in the same session as described above.
 :::
 
 ## Step 3: Commit and push
@@ -183,7 +179,7 @@ EduIDE does not set up SSH keys for you, and keys you create would stay in the s
 |---|---|---|
 | "Could not clone ...: the access was not accepted." | Wrong username or token, or the token does not cover this repository | Check the username. Check that the token is not expired and includes the repository and write access. Create a new token if needed |
 | "Authentication failed", or an error with 401 or 403 when you push | Git sent a token that is wrong, expired or lacks write access, or you may only read the repository | Create a token with write access (GitHub: **Contents: Read and write**, GitLab: `write_repository`). Ask the owner for write access, or push to your own fork |
-| "Could not clone ...: ... did not accept the access." after a link | Links open public repositories only | Start a standalone session with **Empty project** and use **Clone Repository** with your username and token |
+| "Could not clone ...: it is private or does not exist." after a link | Links open public repositories only | Use **Clone Repository** in the Source Control view with your username and token |
 | "Repositories from ... cannot be opened here." | Links work only for hosts your installation trusts | Ask your tutor. Inside the IDE, **Clone Repository** works with other hosts too |
 | "The workspace is not empty, so nothing was cloned." | **Clone Repository** clones only into an empty project folder | Start a new session with **Empty project**, or move the files listed in the message away |
 | Git asks for the token again | The 3 hours are over, or this is a new session | Paste the token again |

@@ -18,9 +18,9 @@ A session ends in four ways:
 - **Idle timeout.** After the template's `idle` time without activity (default 60 minutes), the operator deletes the session. At the `warning` time (default 50 minutes) it sends a warning that the IDE shows with the action "I am still here".
 - **Maximum session duration.** A session that reaches `max` (default 24 hours) ends regardless of activity.
 - **The user** stops the session from the landing page or with `DELETE /sessions/{name}`.
-- **A failure.** A Ready session whose pod failed (for example by eviction) becomes `Failed`.
+- **A failure.** A `Ready` session whose pod stopped (for example by eviction or a node shutdown) becomes `Failed` with `start-failed`.
 
-The templates set `timeouts.idle`, `timeouts.warning` and `timeouts.max`. The operator and the service resolve missing values the same way, in one place (`ResolvedTimeouts`). The API shows the result as `stopsAt` and `stopReason` on each session.
+The templates set `timeouts.idle`, `timeouts.warning` and `timeouts.max`. The operator and the service fill missing values with the same defaults (`ResolvedTimeouts`). The API shows the result as `stopsAt` and `stopReason` on each session.
 
 ## Detecting activity
 
@@ -50,7 +50,7 @@ The operator deletes saved workspaces after a period without use, replacing the 
 - The annotation `eduide.github.io/retain: "true"` on an `IDEWorkspace` cancels expiry.
 - The overview shows `expiresAt` and `deletesAt`, and starting the workspace again extends it.
 
-A user can also delete a workspace at any time. A running session on it stops first.
+A user can also delete a workspace at any time. The service stops a running session on it first and waits up to 30 seconds for it to end.
 
 ## Metrics
 

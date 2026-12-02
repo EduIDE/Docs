@@ -1,44 +1,48 @@
 ---
 title: Installing EduIDE
-description: Installing the CRDs once per cluster and the platform once per deployment, with the OIDC clients and the first checks.
+description: Installing the CRDs once per cluster and EduIDE once per installation, with the OIDC clients and the first checks.
 ---
 
 # Installing EduIDE
 
-Install order: the CRDs once per cluster, then the installation chart once per deployment.
-A deployment is one namespace. Read [Prerequisites](prerequisites.md) and [Hostnames and Certificates](certificates.md) first.
+Install order: the CRDs once per cluster, then the installation chart once per installation.
+An installation is one namespace. Read [Prerequisites](prerequisites.md) and [Hostnames and Certificates](certificates.md) first.
 
 :::info Chart reference
-This page is the only place that names the charts. All other pages use these variables. The installation chart and the cluster chart share one version.
+This page is the only place that names the charts. All other pages use these variables.
+The installation chart `eduide` and the cluster chart `eduide-cluster` always share one version. Take it from the [releases of EduIDE-Helm](https://github.com/EduIDE/EduIDE-Helm/releases).
 
 ```bash
 export EDUIDE_CHART=oci://ghcr.io/eduide/charts/eduide
-export EDUIDE_VERSION=3.0.2
+export EDUIDE_VERSION=3.0.3
 export EDUIDE_CLUSTER_CHART=oci://ghcr.io/eduide/charts/eduide-cluster
 export EDUIDE_CRDS_CHART=oci://ghcr.io/eduide/eduide-control-plane/charts/eduide-control-plane-crds
-export EDUIDE_CRDS_VERSION=0.2.4
+export EDUIDE_CRDS_VERSION=0.2.5   # the CRD version that EDUIDE_VERSION pins; from 3.1.0 on equal to EDUIDE_VERSION
 ```
 
-Pass a prerelease such as `3.0.0-rc.11` explicitly in `EDUIDE_VERSION`, because `helm` skips prereleases otherwise.
+Pass a release candidate such as `3.1.0-rc.1` explicitly in `EDUIDE_VERSION`, because `helm` skips prereleases otherwise.
 :::
 
 ## 1. Cluster chart (once per cluster)
 
-The cluster chart goes first. It carries the control plane CRDs, a cluster identity ConfigMap and, optionally, the Envoy Gateway `GatewayClass` and `EnvoyProxy` (with `mergeGateways: true`, so all deployments share one data plane).
+The cluster chart goes first. It carries the control plane CRDs, the cluster identity ConfigMap (only with `clusterName` set) and, optionally, the Envoy Gateway `GatewayClass` and `EnvoyProxy` (with `mergeGateways: true`, so all installations share one data plane) and cert-manager alerting.
 Helm does not upgrade CRDs from a chart's `crds/` directory, so the chart ships them as templates. Changes are additive.
 
 ```bash
 helm upgrade --install eduide-cluster $EDUIDE_CLUSTER_CHART \
-  --version $EDUIDE_VERSION --namespace eduide-system --create-namespace
+  --version $EDUIDE_VERSION --namespace eduide-system --create-namespace \
+  --set clusterName=<cluster name>
 ```
 
 :::warning Cluster with a 2.x installation
 Do not install or upgrade the cluster chart on a cluster that still runs a 2.x (Theia Cloud) installation. Version 3 no longer ships the Theia CRDs, so Helm would delete them and with them every 2.x session and workspace.
 The chart looks up the CRD `appdefinitions.theia.cloud` and refuses while it exists, unless you set `allowRemovingTheiaCloud=true`. Set that only when the 2.x installation is gone or should be destroyed.
-To run 3.0 next to 2.x during a [migration](../maintenance/upgrades.md#migrating-from-2x), install only the CRDs and leave the 2.x release alone:
+The check needs a cluster: `helm template` cannot look up the CRD and never trips it.
+To run 3.x next to 2.x during a [migration](../maintenance/upgrades.md#migrating-from-2x), install only the CRDs and leave the 2.x release alone:
 
 ```bash
-helm upgrade --install eduide-crds $EDUIDE_CRDS_CHART --version $EDUIDE_CRDS_VERSION
+helm upgrade --install eduide-crds $EDUIDE_CRDS_CHART --version $EDUIDE_CRDS_VERSION \
+  --namespace eduide-system --create-namespace
 ```
 
 Or use a separate cluster.
@@ -50,7 +54,7 @@ Or use a separate cluster.
 kubectl create namespace eduide-<deployment>
 ```
 
-Set up Keycloak first ([Setting Up Keycloak](keycloak.md)). Then store the secret of the gateway client in the namespace.
+Set up Keycloak first ([Setting Up Keycloak](keycloak.md)). Then store the secret of the gateway client in the namespace under the key `client-secret`.
 Create it from a file or a pipe. Never print it and never put it in a values file in Git.
 
 ```bash
@@ -60,8 +64,8 @@ kubectl -n eduide-<deployment> create secret generic eduide-oidc \
 
 ## 3. Values
 
-Hosts, gateway and OIDC settings appear in the control plane block and the landing page block. State them once with YAML anchors; the chart checks that both blocks agree.
-This example is based on a real test deployment. Hosts and credentials are replaced.
+Hosts, gateway and OIDC settings appear in the control plane block and the landing page block. State them once with YAML anchors. The chart refuses to render when the two blocks disagree, and when the landing page `keycloak.clientId` is not in `oidc.clientIDs`.
+This example uses one client `eduide` for the landing page and the gateway. For a [separate gateway client](keycloak.md#separate-gateway-client), set `gatewayClientID` to it.
 
 ```yaml
 x-hosts: &hosts
@@ -81,10 +85,6 @@ gateway:
 
 certManager:
   issuerRef: {name: letsencrypt, kind: ClusterIssuer}
-
-images:
-  registry: ghcr.io/eduide
-  tag: 3.0.1
 
 templates:
   java-17-standalone:
@@ -128,23 +128,25 @@ eduide-landing-page:
       clientId: eduide
 ```
 
-`monitoring.dashboard` writes a ConfigMap into the Grafana namespace (for example `cattle-dashboards`), outside the deployment namespace. The deploy credentials need write access there. Leave it off if they do not.
+`monitoring.dashboard` writes the Grafana dashboard ConfigMap into the release namespace. If your Grafana sidecar watches only one namespace (for example `cattle-dashboards`), set `monitoring.dashboard.namespace` to it. The deploy credentials then need write access there.
 
-The installation chart lists every value with its default in its `values.yaml`. The most important ones:
+The chart sets the IDE image tag to its `appVersion`, so a chart version pins the IDE images it was tested with. Override it only for tests, with `images.tag` or a template's `tag`.
+
+The `values.yaml` of the installation chart and of its subchart `eduide-control-plane` list every value with its default. The most important ones:
 
 | Value | Meaning |
 |---|---|
-| `eduide-control-plane.config.deployment` | Short name of the deployment, used in metrics and traces. |
+| `eduide-control-plane.config.deployment` | Short name of the installation, used in metrics and traces. Unique per cluster. |
 | `...config.hosts.*`, `...config.gateway.*` | The three hostnames and the Gateway all routes attach to. |
-| `...config.oidc.issuerURL`, `clientIDs`, `gatewayClientID` | The realm, the clients whose tokens the service accepts, and the gateway client (it can be the same client). |
+| `...config.oidc.issuerURL`, `clientIDs`, `gatewayClientID` | The realm, the clients whose tokens the service accepts (the landing page client), and the gateway client. |
 | `...config.allowedHosts` | Git and Artemis hosts users may pass in. See [Templates and Pools](../platform/templates-and-pools.md). |
 | `...config.sessionsPerUser` | Parallel sessions per user (default 3). |
 | `...config.workspaces.*` | Storage class, size, retention, grace and the workspace limit per user. See [Storage and Workspaces](../platform/storage-and-workspaces.md). |
-| `...config.placement.*` | Node selector, node pool label, tolerations, image prepull. |
+| `...config.placement.*` | Node selector, tolerations, affinity, node pool label, image prepull. |
 | `...config.capacity.exhaustedAfter` | How long a session waits for room before it fails (default 45 s). |
 | `...config.telemetry.otlpEndpoint` | OTLP endpoint for traces. |
 | `...config.rateLimit.launchesPerMinute` | Launch rate per user (default 10). |
-| `templates` | The templates this deployment offers. |
+| `templates` | The templates this installation offers, picked from the chart's `catalog`. See [Templates and Pools](../platform/templates-and-pools.md). |
 
 Image prepull on every IDE node (`placement.prepull.enabled`) matters: a cold start without it can wait for image pulls for a long time.
 
@@ -155,31 +157,31 @@ helm upgrade --install eduide $EDUIDE_CHART --version $EDUIDE_VERSION \
   --namespace eduide-<deployment> -f values.yaml
 ```
 
-The chart installs the operator, the service (2 replicas), authz (2 replicas), the landing page, PodDisruptionBudgets, RBAC, the Gateway, the SecurityPolicy, the NetworkPolicies, the `/oauth2/` route and the configuration.
-Unknown keys in the control plane configuration make the binaries fail on start, so a typo shows up at once.
+The chart installs the operator, the service (2 replicas), authz (2 replicas), the landing page, PodDisruptionBudgets, RBAC, the Gateway, the SecurityPolicy, the NetworkPolicies, the `/oauth2/` route, the configuration, and the templates and pools.
+Unknown keys under `eduide-control-plane.config` make the binaries fail on start, so a typo shows up at once.
 
 ### Keycloak
 
-[Setting Up Keycloak](keycloak.md) walks through the realm, the client, the admin role and the token check with screenshots.
-In short, one public client in the realm of the deployment, for example `eduide`, serves the landing page and the gateway:
+[Setting Up Keycloak](keycloak.md) walks through the realm, the clients, the admin role and the token check with screenshots.
+Two uses need a client in the realm of the installation:
 
 | Use | Settings |
 |---|---|
-| Landing page | Valid redirect URI `https://<service host>/*`, web origin `https://<service host>`. The client id goes into `oidc.clientIDs` and the landing page `keycloak.clientId`. |
+| Landing page | Public client (**Client authentication** off), valid redirect URI `https://<service host>/*`, web origin `https://<service host>`. The client id goes into `oidc.clientIDs` and the landing page `keycloak.clientId`. |
 | Gateway | Valid redirect URI `https://<instance host>/oauth2/callback`. The client id is `oidc.gatewayClientID` and the audience `authz` checks. |
 
-The landing page has no secret, so the shared client must be public (**Client authentication** off).
-Envoy Gateway still requires a secret: `eduide-oidc` must hold a non-empty `client-secret`, which Keycloak does not check for a public client.
-A separate confidential gateway client, for example `eduide-gateway`, makes Keycloak check it. It is optional, see [Separate gateway client](keycloak.md#separate-gateway-client).
+The landing page signs in in the browser and has no secret, so its client must stay public. A confidential landing page client breaks every landing page login.
+One public client, for example `eduide`, can serve both uses. Envoy Gateway still requires a secret: `eduide-oidc` must hold a non-empty `client-secret`, which Keycloak does not check for a public client.
+The control plane recommends a [separate confidential gateway client](keycloak.md#separate-gateway-client), and [Git accounts](../platform/git-accounts.md) require it: with one shared public client, script in a session can get a token that the API accepts.
 
-The tokens must carry the claim named in `oidc.userClaim` (default `preferred_username`), plus `name` and `email`. The default client scopes of Keycloak add them; [mappers on the client](keycloak.md#6-mappers-on-the-client) keep the tokens smaller.
-Some identity providers speak only TLS curves that Envoy does not offer for upstream TLS.
-The chart has an optional TLS bridge for that case (`oidcBridge.enabled` and `oidc.providerBackendRefs`); check its `values.yaml`.
+The tokens must carry the claim named in `oidc.userClaim` (default `preferred_username`), plus `name` and `email`. The default client scopes of Keycloak add them. [Mappers on the client](keycloak.md#6-mappers-on-the-client) keep the tokens smaller.
+Envoy offers only the curves X25519 and P-256 for upstream TLS. If your identity provider accepts neither, the gateway login fails.
+For that case the chart has a TLS bridge: set `oidcBridge.enabled: true`, `eduide-control-plane.oidc.providerBackendRefs: [{name: <release>-oidc-bridge, port: 443}]` and the endpoints `authorizationEndpoint`, `tokenEndpoint` and `endSessionEndpoint` (see the comment in the chart's `values.yaml`).
 
 ### HSTS
 
 The service and the landing page send `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
-If the installation and webview hosts are not subdomains of the service host, set `config.security.hstsIncludeSubdomains: false` for the service and `hstsIncludeSubdomains: false` in the landing page config.
+If the instance and webview hosts are not subdomains of the service host, set `config.security.hstsIncludeSubdomains: false` for the service and `hstsIncludeSubdomains: false` in the landing page config.
 
 ### Salt for pseudonymous ids
 
@@ -197,13 +199,13 @@ kubectl -n eduide-<deployment> get networkpolicy
 ```
 
 - Operator, service and authz pods are `Ready`.
-- Each pool shows `idleReady` equal to `minIdle` after a minute.
+- Each pool shows `idleReady` (column `Ready`) equal to `minIdle` after a minute.
 - Open `https://<service host>/`, sign in, start a session, and check `kubectl -n eduide-<deployment> get idesession`.
 - An unauthenticated request to `https://<instance host>/anything/` redirects to the login and never returns IDE content.
 - NetworkPolicy smoke test: start a foreign pod in the namespace and confirm it cannot reach an IDE pod on port 8080 or 8081. From a terminal in a session, confirm that the node address on port 10250, the API server and a pod of another namespace do not answer.
-  If they answer, the CNI does not enforce policies. Do not release the deployment.
+  If they answer, the CNI does not enforce policies. Do not release the installation.
 
 :::note Artemis links
-Artemis passes the token and the repository URL in the URL fragment. This needs Artemis pull request [ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702), which is not yet merged upstream.
-For templates that Artemis opens, set `templateDefaults.gitUriAllowCredentials: true`, so the repository URL may carry the student's token.
+Artemis passes the token and the repository URL in the URL fragment. This needs Artemis 10.8 or newer ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
+For templates that Artemis starts, set `templateDefaults.gitUriAllowCredentials: true` (or `gitUriAllowCredentials` per template), so the repository URL may carry the student's token.
 :::

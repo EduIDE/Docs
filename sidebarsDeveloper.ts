@@ -13,9 +13,7 @@ const sidebars: SidebarsConfig = {
         'projects/eduide-deployment',
         'projects/eduide-image-mannheim',
         'projects/eduide-shared-cache',
-        'projects/eduide-lsp-extension',
         'projects/theia-scale-tests',
-        'projects/theia-arc-runners',
       ],
     },
     {
