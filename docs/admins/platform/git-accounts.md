@@ -187,7 +187,7 @@ Without your own Secret the chart creates `<release>-git-accounts-key`.
 ### Proxy token
 
 The proxy token is a shared secret between the service and the `git-proxy`. The `git-proxy` presents it on every call to the internal port of the service, and the service refuses any call without it.
-The chart generates it once as the Secret `<release>-git-proxy-token` (key `token`) and keeps it on upgrade.
+The chart generates it once as the Secret `<release>-eduide-control-plane-git-proxy-token` (key `token`) and keeps it on upgrade.
 With GitOps, supply your own Secret through `gitAccounts.proxyToken.secretName`, because `helm template` cannot look the Secret up and would generate a new value on every render.
 To rotate it, change the Secret. Both pods read the file on each call and pick up the new value within the kubelet sync period, up to a minute or two. No restart is needed.
 Until both pods have the new value, Git requests show as `unavailable`.
@@ -295,7 +295,7 @@ The values schema rejects a malformed provider before the install. The service a
 - The internal port 8083 on the Service of the control plane service, which no route uses.
 - NetworkPolicies: session pods may reach the `git-proxy` on port 8080 (`session-to-git-proxy`). The `git-proxy` accepts only session pods and the metrics scrape, and may reach DNS, the internal port of the service and HTTPS to the internet without private ranges (`git-proxy`). The internal port of the service accepts only the `git-proxy` (`service-internal`).
 - The key Secret `<release>-git-accounts-key`, unless you name your own.
-- The proxy token Secret `<release>-git-proxy-token`, unless you name your own. It is mounted into the service and the `git-proxy`.
+- The proxy token Secret `<release>-eduide-control-plane-git-proxy-token`, unless you name your own. It is mounted into the service and the `git-proxy`.
 - Mounts of the client secrets and the key into the service pod only.
 - More rights for the service: `list`, `update` and `patch` on Secrets in the namespace. The token Secrets have hashed names, so the rule cannot be narrower.
 - Agent settings for new session pods, so that Git in a session reaches the proxy.
@@ -352,7 +352,7 @@ Then test with a student account that owns a private repository:
 | `GET /api/v1/status` has no `gitProviders` | No provider in the values, or the rollout did not finish |
 | 404 on the Git path in a session | The session was claimed before the feature was on. Start a new session. If new sessions also fail, check `AGENT_GIT_PROXY_URL` in the agent container |
 | 502 `git proxy unavailable` in a session | The `git-proxy` is down, or the policy `session-to-git-proxy` is missing or not enforced |
-| `EduIDE cannot check your access right now` | The internal port 8083 of the service is not reachable from the `git-proxy`, or the service rejects the proxy token (`git-proxy` log `authorize call: status 403`). Check the policy `service-internal`, that both pods mount the same `<release>-git-proxy-token`, and the service log |
+| `EduIDE cannot check your access right now` | The internal port 8083 of the service is not reachable from the `git-proxy`, or the service rejects the proxy token (`git-proxy` log `authorize call: status 403`). Check the policy `service-internal`, that both pods mount the same `<release>-eduide-control-plane-git-proxy-token`, and the service log |
 | `<name> is not reachable right now` | The provider is down, or egress of the `git-proxy` is blocked. Check its policy and `gitProxyEgressExtra` |
 | Session pods can reach what they should not | The CNI does not enforce policies. Do not release the deployment |
 
