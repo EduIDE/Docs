@@ -5,6 +5,10 @@ description: Clone, commit and push a private GitHub or GitLab repository in the
 
 # Private Git Repositories
 
+:::warning Experimental
+Git accounts are new and marked as experimental in EduIDE. Details may still change.
+:::
+
 This page is for the **standalone edition**, the sessions you start from a tile on the landing page.
 In the Artemis edition, Artemis handles your repository and login, and you do not need any of this.
 See [Artemis or Standalone?](../getting-started/artemis-or-standalone.md) if you are not sure which one you use.

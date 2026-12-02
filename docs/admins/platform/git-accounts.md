@@ -5,6 +5,10 @@ description: Register the OAuth applications, configure the providers, verify th
 
 # Git Accounts
 
+:::warning Experimental
+Git accounts are new and marked as experimental in EduIDE. Details may still change.
+:::
+
 With Git accounts, a student connects a GitHub or GitLab account once and then clones and pushes private repositories in every session.
 The token stays in the control plane and never enters the IDE pod.
 Git in a session reaches the provider through a proxy that adds the token.

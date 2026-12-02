@@ -5,6 +5,10 @@ description: Connect a Git account once to open private repositories and push fr
 
 # Connect Your GitHub or GitLab Account
 
+:::warning Experimental
+Git accounts are new and marked as experimental in EduIDE. Details may still change.
+:::
+
 :::info Available from the EduIDE release that ships Git accounts
 Git accounts are not released yet, and only installations that enable them offer them.
 You have them when the start page shows a **Git accounts** section.
