@@ -35,10 +35,15 @@ A Git host that your installation does not list in the **Git accounts** dialog w
 ## Connect
 
 1. Open the start page of EduIDE and sign in.
-2. Click your avatar at the top right and choose **Git accounts** (German: **Git-Konten**). The dialog has one row per Git host, for example GitHub or the GitLab of your university.
-3. Click **Connect** (German: **Verbinden**) in the row of your host. Without a connected account, the start page also offers **Connect** buttons under **Your repositories**.
+2. Click your avatar at the top right and choose **Git accounts** (German: **Git-Konten**).
+
+   ![Profile menu of the start page with the entry Git accounts](/img/student/learning/git-accounts-01-profile-menu.png)
+
+3. The dialog has one row per Git host, for example GitHub or the GitLab of your university. Click **Connect** (German: **Verbinden**) in the row of your host. Without a connected account, the start page also offers **Connect** buttons under **Your repositories**.
 4. The host asks you to sign in and to allow EduIDE. Read the list of permissions and confirm.
 5. The host sends you back to EduIDE. The page says "Account `<name>` connected" and takes you back. In the dialog, the row now reads "Connected as `<name>`".
+
+   ![Git accounts dialog with a connected GitHub account and the Disconnect button](/img/student/learning/git-accounts-02-dialog.png)
 
 Connect once per host.
 A connection to GitHub does not cover a GitLab server, and a connection to one GitLab server does not cover another.
@@ -48,6 +53,8 @@ You can also connect while a session runs. The new connection works within 3 sec
 
 With a connected account, the start page shows **Your repositories** (German: **Deine Repositories**), tagged **Experimental**.
 It lists the repositories your account can reach, the most recently changed first.
+
+![Start page with the section Your repositories, a search field and a list of repositories](/img/student/learning/git-accounts-03-repository-list.png)
 
 - Type in **Search repositories** to narrow the list by name.
 - Click a repository. EduIDE shows the template choice for it and starts a session from there.
@@ -59,7 +66,7 @@ Without a connected account, the section only offers to connect one.
 
 1. Open the avatar menu and choose **Git accounts**.
 2. Click **Disconnect** (German: **Trennen**) in the row of the host.
-2. Confirm in the dialog.
+3. Confirm in the dialog.
 
 EduIDE deletes its copy of the token and revokes it at the Git host.
 Running sessions lose access within 5 seconds.
@@ -138,8 +145,16 @@ When Git refuses, it prints a message with a link:
 fatal: remote error: This session may not use github.com/<owner>/<repository> yet. Approve it here: https://<eduide-host>/?session=...
 ```
 
-1. Open the link and sign in to EduIDE if asked. If your IDE shows a notice with the button **Approve**, click it instead: it opens the same page in a new tab. This needs an IDE image with `eduide-session` 0.3.0. With an older image, use the link from the terminal message.
+1. If your IDE shows a notice with the button **Approve**, click it. It opens the approval page in a new tab.
+
+   ![Notice in the IDE that asks to allow the session to read and push to a repository, with the button Approve](/img/student/learning/git-accounts-04-ide-notice.png)
+
+   Without the notice, open the link from the Git message and sign in to EduIDE if asked. The notice needs an IDE image with `eduide-session` 0.3.0 or later.
+
 2. The page **Allow Git access for a session?** shows the session, the repository and the requested access. Check that they are the ones you meant.
+
+   ![Approval page with the session, the repository, the requested access and the buttons Allow and Decline](/img/student/learning/git-accounts-05-approval-page.png)
+
 3. Click **Allow** (German: **Erlauben**). The button is disabled for one second after the page appears. **Decline** (German: **Ablehnen**) approves nothing.
 4. The page says you can go back to the IDE and repeat the Git command. A tab that the IDE opened closes itself.
 5. Run your Git command again. It works within 5 seconds.
