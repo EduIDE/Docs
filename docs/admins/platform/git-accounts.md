@@ -24,14 +24,16 @@ Older releases have none of these values, and the manual access token way of the
 
 - A **provider** is a Git host with its own OAuth application: GitHub (`github.com` or a GitHub Enterprise Server) or a GitLab instance. You can configure any number of GitLab instances.
 - No provider means the feature is off. The chart then renders nothing for it and behaviour does not change.
-- Students connect on the landing page. The Git host redirects the browser back to the landing page, which hands the result to the service with the student's own login.
+- Students connect in the dialog **Git accounts** behind the profile menu of the landing page. The Git host redirects the browser back to the landing page, which hands the result to the service with the student's own login.
 - The service stores one encrypted Secret per student and provider.
 - The `git-proxy` is a separate Deployment. Session pods reach it through the agent. It asks the service what is allowed and forwards Git traffic to the provider over HTTPS.
 - The account is used only for the repository the session was started with and for repositories the student approved for that session. Everything else is read anonymously.
+- With a connected account, the home page lists the repositories of the account (**Your repositories**, tagged **Experimental**). The service reads the list with the student's token. The call does not count as a use of the account for `inactivityExpiry`, and it is rate limited per user.
+- When Git refuses a repository that needs an approval, the `git-proxy` answers with the response header `X-EduIDE-Git-Approve`, and the message in the terminal carries the link. The agent removes the header before Git sees the answer. With `eduide-session` 0.3.0 the IDE shows a notice with an **Approve** button that opens the link in a new browser tab. The approval page is deliberately not embedded in the IDE.
 
 ## Prerequisites
 
-- An EduIDE chart version with Git accounts, and IDE images from the same EduIDE release. The images must carry `eduide-session` 0.2.0 or later and Scorpio 3.5.0 or later. The release that ships Git accounts includes both. Without them, Git in a session does not reach the proxy.
+- An EduIDE chart version with Git accounts, and IDE images from the same EduIDE release. The images must carry `eduide-session` 0.2.0 or later (0.3.0 for the **Approve** notice in the IDE; older images only have the terminal link) and Scorpio 3.5.0 or later. The release that ships Git accounts includes both. Without them, Git in a session does not reach the proxy.
 - Two Keycloak clients: a new confidential one for the gateway and the existing public one for the landing page. The existing client must stay public, see the warning below. This is a security requirement, see [Two Keycloak clients](#two-keycloak-clients).
 - The landing page is served on `hosts.service`. The redirect of the OAuth flow ends on `https://<hosts.service>/git/callback`, which is a route of the landing page. Only `/api/` on that host may route to the service.
 - A CNI that enforces NetworkPolicies. The proxy and the internal port of the service rely on them, see [Session Hardening](../security/session-hardening.md).
@@ -279,8 +281,8 @@ Install or upgrade as usual, see [Installing EduIDE](../install/installing.md).
 | `providers[].clientID` | required | Client ID of the OAuth application. |
 | `providers[].clientSecretRef` | required | `{name, key}` of the Secret that holds the client secret. |
 | `providers[].caConfigMapRef` | none | `{name, key}` of a ConfigMap with the PEM CA bundle of a host with a private CA. |
-| `providers[].inactivityExpiry` | `2160h` (90 days) | An account that no session used for this long is revoked and deleted. Must be positive. |
-| `config.gitAccounts.approval.mode` | `write` | `off`: no approvals, the account serves the session repository only. `read`: a student may approve further repositories for reading. `write`: for reading, or reading and pushing. Write `"off"` in quotes, because an unquoted `off` is a boolean in YAML 1.1. |
+| `providers[].inactivityExpiry` | `2160h` (90 days) | An account that no session used for this long is revoked and deleted. Must be positive. Listing repositories on the home page is no use. |
+| `config.gitAccounts.approval.mode` | `write` | `off`: no approvals, the account serves the session repository only. `read`: a student may approve further repositories for reading. `write`: an approval grants read and write. The approval page offers no choice: it grants what the mode allows. Write `"off"` in quotes, because an unquoted `off` is a boolean in YAML 1.1. |
 | `config.gitAccounts.approval.maxPerSession` | `20` | Approved repositories per session. Positive. |
 | `gitAccounts.encryptionKey.secretName` | generated | Own Secret with key `key`, at least 32 bytes. Set it for GitOps. |
 | `gitAccounts.proxyToken.secretName` | generated | Own Secret with key `token`, shared by the service and the `git-proxy`. Set it for GitOps. |
@@ -335,7 +337,7 @@ No `gitProviders` field means no provider is configured.
 
 Then test with a student account that owns a private repository:
 
-1. Open the landing page, sign in and connect each provider. The host shows the consent screen with the name you registered. After the confirmation you return to the landing page.
+1. Open the landing page, sign in, open the profile menu, choose **Git accounts** and connect each provider. The host shows the consent screen with the name you registered. After the confirmation you return to the landing page.
 2. Open a start link to the private repository:
    `https://<eduide-host>/?appDef=<template>&gitUri=https://<git-host>/<owner>/<repository>.git`
    The session starts and clones it.
@@ -450,7 +452,7 @@ A longer clone or push during a rollout can break, and the student retries.
 
 - No Git LFS. The proxy answers "Git LFS is not supported through EduIDE."
 - No platform API of GitHub or GitLab, for sessions and for the service.
-- A repository path has 2 to 10 segments, and no segment starts with a dot. A renamed or moved repository needs its new URL, because the proxy never follows a redirect.
+- A repository path has 2 to 10 segments, and no segment is `.`, `..` or `.git`. A renamed or moved repository needs its new URL, because the proxy never follows a redirect.
 - The proxy cancels a transfer that moves no byte for 5 minutes. A slow transfer that keeps moving finishes.
 - Rate limits: 100 requests per second per client IP (burst 400) and 16 requests at the same time per session. Git commands do not reach them. A network that rewrites pod addresses makes all pods of a node share one IP bucket.
 - The commit identity is set when the session starts.

@@ -90,7 +90,8 @@ What changes for you:
 
 - **Private repositories open.** Before the session starts, EduIDE checks the repository. A student who is not connected sees "This repository needs your `<Host>` account" with a **Connect** button, and the start continues on the same link after the connection. A student whose account cannot see the repository sees "No access to this repository". Give students access on the Git host first, for example through your organisation or group. A repository that does not exist looks the same as a private one without access.
 - **`appDef` is optional.** A link with a `gitUri` and no `appDef`, or one the installation does not know, shows **Open `<repository>`** and a list of the templates that can open a repository. The student chooses one. The picker never passes Artemis data on. A link with neither parameter opens the start page.
-- **Pushing needs nothing.** The student pushes to the repository the session was started with, with no username and no token. A student who works on a fork starts from a link to the fork, or approves the fork for the session: Git prints a link, the student opens it and clicks **Allow** on the start page. The installation decides whether approvals exist and whether they cover pushing.
+- **Students can also pick a repository.** With a connected account, the start page lists **Your repositories**. A click opens the same template choice, so students need no link for their own repositories.
+- **Pushing needs nothing.** The student pushes to the repository the session was started with, with no username and no token. A student who works on a fork starts from a link to the fork, or approves the fork for the session: Git prints a link, the student opens it and clicks **Allow** on the approval page. In an IDE image with `eduide-session` 0.3.0 the IDE also shows a notice with an **Approve** button for it. The approval grants read and write, or read only when the installation allows reading only. The installation decides whether approvals exist.
 - **Other hosts keep the manual way.** For a host that students cannot connect (for example a Gitea or Forgejo server), Git asks for a username and an access token as before, see [Push changes](#push-changes).
 - **Commit identity.** The session sets the commit name and e-mail from the connected account (a no-reply address) when it starts. A student who connects later starts a new session to get it.
 
@@ -99,7 +100,7 @@ What does not work with Git accounts:
 - **No Git LFS.** A repository with LFS files does not work in a session.
 - **No platform API.** The account serves Git commands only.
 - **A renamed or moved repository** needs its new address in the link. EduIDE does not follow redirects.
-- **Repository paths** have 2 to 10 parts, and no part starts with a dot.
+- **Repository paths** have 2 to 10 parts, and no part is `.`, `..` or `.git`.
 - **Other repositories** than the one of the session use no account. Public ones work. A private one needs an approval or its own session.
 - **A disconnect or a removed approval** takes up to 5 seconds to reach a running session.
 - **Artemis and exams.** The feature is on in every session of an installation that enables it, including Artemis and exam sessions. A switch per template is tracked in [EduIDE-control-plane issue 32](https://github.com/EduIDE/EduIDE-control-plane/issues/32). Ask the admins whether exam sessions should have it.

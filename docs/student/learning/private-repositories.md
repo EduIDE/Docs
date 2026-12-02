@@ -16,9 +16,9 @@ See [Artemis or Standalone?](../getting-started/artemis-or-standalone.md) if you
 :::info Does your start page offer Connect?
 From the EduIDE release that ships Git accounts, some installations let you connect your GitHub or GitLab account once.
 Then you do not need a token: open your private repository from a link and push without typing anything.
-Look for the **Git accounts** section on the start page.
-If it lists your Git host, read [Connect Your GitHub or GitLab Account](./connect-git-account.md) instead of this page.
-Stay here when the section is missing, or when your host is not in it. The token way below always works.
+Look for the entry **Git accounts** in the profile menu (your avatar, top right) of the start page.
+If the dialog lists your Git host, read [Connect Your GitHub or GitLab Account](./connect-git-account.md) instead of this page.
+Stay here when the entry is missing, or when your host is not in the dialog. The token way below always works.
 :::
 
 ## What you need

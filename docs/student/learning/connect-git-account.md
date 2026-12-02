@@ -11,7 +11,7 @@ Git accounts are new and marked as experimental in EduIDE. Details may still cha
 
 :::info Available from the EduIDE release that ships Git accounts
 Git accounts are not released yet, and only installations that enable them offer them.
-You have them when the start page shows a **Git accounts** section.
+You have them when the profile menu on the start page has the entry **Git accounts**.
 Without that section, use the access token way in [Private Git Repositories](./private-repositories.md).
 :::
 
@@ -24,28 +24,41 @@ In the Artemis edition, Artemis handles your repository and login, see [Artemis 
 
 ## What it is for
 
+- Pick one of your repositories on the start page and open it.
 - Open a private repository from a link.
 - Push to the repository your session was started with.
 - Use plain `git` commands in the terminal and the Source Control view.
 
 Public repositories need no account. They open without it.
-A Git host that your installation does not list in the **Git accounts** section works the manual way, see [Private Git Repositories](./private-repositories.md).
+A Git host that your installation does not list in the **Git accounts** dialog works the manual way, see [Private Git Repositories](./private-repositories.md).
 
 ## Connect
 
 1. Open the start page of EduIDE and sign in.
-2. Find the **Git accounts** section (German: **Git-Konten**). It has one row per Git host, for example GitHub or the GitLab of your university.
-3. Click **Connect** (German: **Verbinden**) in the row of your host.
+2. Click your avatar at the top right and choose **Git accounts** (German: **Git-Konten**). The dialog has one row per Git host, for example GitHub or the GitLab of your university.
+3. Click **Connect** (German: **Verbinden**) in the row of your host. Without a connected account, the start page also offers **Connect** buttons under **Your repositories**.
 4. The host asks you to sign in and to allow EduIDE. Read the list of permissions and confirm.
-5. The host sends you back to EduIDE. The page says "Account `<name>` connected" and takes you back. The row now reads "Connected as `<name>`".
+5. The host sends you back to EduIDE. The page says "Account `<name>` connected" and takes you back. In the dialog, the row now reads "Connected as `<name>`".
 
 Connect once per host.
 A connection to GitHub does not cover a GitLab server, and a connection to one GitLab server does not cover another.
 You can also connect while a session runs. The new connection works within 3 seconds.
 
+## Your repositories
+
+With a connected account, the start page shows **Your repositories** (German: **Deine Repositories**), tagged **Experimental**.
+It lists the repositories your account can reach, the most recently changed first.
+
+- Type in **Search repositories** to narrow the list by name.
+- Click a repository. EduIDE shows the template choice for it and starts a session from there.
+- The list shows at most 100 repositories. On GitHub, the search covers your 300 most recently pushed repositories. A repository that is older does not show up in the search: open it from its link instead.
+
+Without a connected account, the section only offers to connect one.
+
 ## Disconnect
 
-1. Click **Disconnect** (German: **Trennen**) in the row of the host.
+1. Open the avatar menu and choose **Git accounts**.
+2. Click **Disconnect** (German: **Trennen**) in the row of the host.
 2. Confirm in the dialog.
 
 EduIDE deletes its copy of the token and revokes it at the Git host.
@@ -125,10 +138,14 @@ When Git refuses, it prints a message with a link:
 fatal: remote error: This session may not use github.com/<owner>/<repository> yet. Approve it here: https://<eduide-host>/?session=...
 ```
 
-1. Open the link and sign in to EduIDE if asked.
-2. The page **Allow Git access for an environment?** shows the session, the repository and the access: **Read (clone and fetch)** or **Read and push**. Check that they are the ones you meant.
-3. Click **Allow** (German: **Erlauben**). **Decline** (German: **Ablehnen**) approves nothing.
-4. Run your Git command again. It works within 5 seconds.
+1. Open the link and sign in to EduIDE if asked. If your IDE shows a notice with the button **Approve**, click it instead: it opens the same page in a new tab. This needs an IDE image with `eduide-session` 0.3.0. With an older image, use the link from the terminal message.
+2. The page **Allow Git access for a session?** shows the session, the repository and the requested access. Check that they are the ones you meant.
+3. Click **Allow** (German: **Erlauben**). The button is disabled for one second after the page appears. **Decline** (German: **Ablehnen**) approves nothing.
+4. The page says you can go back to the IDE and repeat the Git command. A tab that the IDE opened closes itself.
+5. Run your Git command again. It works within 5 seconds.
+
+The page offers no choice of access.
+The approval grants **Read and write (clone, fetch and push)**, or only **Read (clone and fetch)** when your installation allows reading only.
 
 :::warning Only approve a request you just made yourself
 Approve only when you ran the Git command a moment ago.
@@ -138,7 +155,7 @@ An approval lets this session use your account for the repository named on the p
 
 An approval is for one session and one repository, and it ends with the session.
 The same page lists the approved repositories of the session, each with **Remove** (German: **Entfernen**). A removal takes effect within 5 seconds.
-Your installation decides whether approvals exist, and whether they cover reading only or also pushing.
+Your installation decides whether approvals exist, and whether they cover reading only or also writing.
 It also limits how many repositories one session may approve.
 
 ## Commit name and e-mail
@@ -152,7 +169,7 @@ On some self-managed hosts EduIDE has no no-reply address. Then it keeps the nam
 ## Limits
 
 - The connection works only for the exact address of the repository. After a rename, use the new address. EduIDE does not follow redirects.
-- A repository address has 2 to 10 parts, and no part starts with a dot.
+- A repository address has 2 to 10 parts, and no part is `.`, `..` or `.git`.
 - A transfer that moves no data for 5 minutes is cancelled. A slow transfer that keeps moving is not.
 - Git commands from one session are rate limited. Normal clones, fetches and pushes never reach the limit.
 

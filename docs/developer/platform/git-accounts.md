@@ -27,7 +27,7 @@ The links below point to `main`. They work once the pull request is merged. Unti
 
 ## The parts in one paragraph
 
-The landing page connects accounts through `/api/v1/git/...` and the redirect route `/git/callback`.
+The landing page lists repositories and connects accounts (dialog behind the profile menu) through `/api/v1/git/...` and the redirect route `/git/callback`.
 The service stores one encrypted Secret per user and provider and decides every Git request.
 The agent in the session pod forwards `/git/<host>/...` from `127.0.0.1:8082` to the `git-proxy`, which adds the token and streams to the provider.
 The `git-proxy` has no state and never decides alone.
@@ -38,9 +38,11 @@ Providers are the feature toggle: no provider in `config.gitAccounts.providers` 
 - **Connect flow.** The Git host redirects the browser to `https://<hosts.service>/git/callback`, a route of the landing page. The page reads `code` and `state`, posts them to `POST /api/v1/git/callback` with its own bearer token, and goes to `returnTo`. If the user denies access, the host returns `error` and `state` instead of `code`. The page then posts `error` and `state`, and the API answers `git-denied`. No cookie is involved.
 - **Preflight.** A client that starts a session with a `gitUri` calls `POST /git/preflight` first. A failing call must never block the start. Skip the call for a `gitUri` that carries credentials: the API rejects such a URL, and the call would only send the token.
 - **Template for a link without `appDef`.** `GET /templates` is enough: offer the templates with `listed: true` whose `injectableKeys` contain `GIT_URI`.
-- **Approval link.** `https://<hosts.service>/?session=<name>&approveRepo=<url-encoded repository URL>&access=<read|write>`. The page calls `PUT /sessions/{name}/git/repositories` only after a click, and treats every parameter as untrusted.
+- **Approval link.** `https://<hosts.service>/?session=<name>&approveRepo=<url-encoded repository URL>&access=<read|write>`. The links carry `access=write`, or `access=read` in mode `read`. The page asks for what the mode allows, whatever the link says, keeps **Allow** disabled for one second after it shows, calls `PUT /sessions/{name}/git/repositories` only after a click, closes its tab afterwards and treats every parameter as untrusted.
+- **Repository list.** `GET /git/providers/{name}/repositories?q=` returns at most 100 entries (`fullName`, `url`, `private`, `updatedAt`), newest activity first. The token stays in the service, the route is rate limited per user and is no use of the account for `inactivityExpiry`. Problem codes: `git-not-connected` (409), `git-provider-error` (502). GitHub has no name search there, so the service filters the 300 most recently pushed repositories. The `url` is ready for the start link `/?gitUri=`.
+- **Approval from the IDE.** The `git-proxy` sends the link in the response header `X-EduIDE-Git-Approve`. The agent removes it before Git sees the answer and queues one notice of the kind `git-approval` (field `url`, only for links that start with its landing page URL; `POST /v1/notify` refuses that kind). It keeps at most 4 pending and hands them only to a caller that polls with `approvals=1`, which `eduide-session` 0.3.0 does. The IDE shows an **Approve** button that opens the link in a browser tab. The page is not embedded in the IDE, so code in the session cannot cover its button.
 - **Tokens the API accepts.** The API accepts bearer tokens whose `azp` is in `oidc.clientIDs`. A token without `azp` is accepted when one of its `aud` entries is in the list. The gateway client must stay out of that list and must be confidential, so that script in the IDE origin cannot get a token for the API. The reasoning is in ADR 0023, section "What keeps a bearer token away from the pod and the IDE origin", and the operator side is in [Git Accounts for administrators](/admins/platform/git-accounts#two-keycloak-clients).
-- **IDE image.** The image must carry `eduide-session` 0.2.0 or later, which writes the Git `insteadOf` entries from `GET /v1/git/hosts`, and Scorpio 3.5.0 or later.
+- **IDE image.** The image must carry `eduide-session` 0.2.0 or later, which writes the Git `insteadOf` entries from `GET /v1/git/hosts`, and Scorpio 3.5.0 or later. Version 0.3.0 adds the approval notice.
 
 ## The status contract for clients
 
