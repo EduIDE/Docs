@@ -22,8 +22,7 @@ Edit the method for your task.
 
 ## 3) Run in terminal
 
-The terminal is hidden at the Beginner level. Switch to Advanced, or use the **Run** button instead.
-
+The terminal is hidden at the Beginner level: switch to Advanced, or use the **Run** button instead.
 Run:
 
 ```bash
@@ -33,7 +32,6 @@ java BubbleSort.java
 If there is an error, fix it and run the command again.
 
 ![Run BubbleSort.java in terminal](/img/student/learning/assignment-03-run-bubblesort-command.png)
-
 
 ## 4) Check the output
 
@@ -51,12 +49,12 @@ Confirm that the program output matches the expected sorted order.
 ## Other languages
 
 For Python, JavaScript, C, Rust and Go, a starter project brings the tasks that run your project. The Java starter projects have tasks too.
-In the Beginner level, the **Run** button in the toolbar starts them (the default task of the Web template is **Start**).
+In the Beginner level, the **Run** button in the toolbar starts them (the default task of the **Web** starter project is **Start**).
 In the Advanced and Expert levels, you can also pick a task from the **Terminal** menu.
 
 ## Help while you type
 
-The spell checker, Error Lens and, in Python, Ruff help you while you type.
+Error Lens, the linters (in Python Ruff) and, if you turn it on, the spell checker help you while you type.
 See [Languages and Starter Projects](../getting-started/languages-and-templates.md#what-every-language-includes).
 
 ## Preview an HTML page

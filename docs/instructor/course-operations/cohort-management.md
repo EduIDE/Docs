@@ -19,12 +19,12 @@ The hard case is 200 students clicking **Open online IDE** within five minutes, 
 **Pools.** The platform keeps a number of idle instances ready for a template.
 A student who starts while one is free gets it at once.
 When the pool is empty, the next students wait for a cold start, which takes longer.
-Pools serve sessions without a saved workspace. A session with a saved workspace always starts cold.
+Pools serve only sessions without a saved workspace. A session with a saved workspace always gets a new instance, which takes longer.
 Admins set the pool size, and a pool scaler can adjust it to demand.
 If you know a lab starts at a fixed time, tell the admins in advance.
 
-**Capacity handling.** When the cluster is full, the platform frees idle pool sessions first.
-If there is still no room, the student sees "The cluster is full right now. Please try again in a few minutes."
+**Capacity handling.** When the cluster is full, the platform removes idle instances of the pools first.
+If there is still no room after 45 seconds (the default), the start fails and the student sees "The cluster is full right now. Please try again in a few minutes."
 
 ## Practical scheduling
 

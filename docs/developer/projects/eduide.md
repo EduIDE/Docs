@@ -40,13 +40,13 @@ Both editions carry Scorpio and `eduide-session`, the same toolchain and the sam
 
 The matrix of the `images` job in `.github/workflows/build.yml` is the source of truth for what is published. Haskell, OCaml and Swift are no longer published, and there are no per-university images. A university with its own needs derives an image `FROM` an edition image, see [EduIDE Image Mannheim](/developer/projects/eduide-image-mannheim).
 
-Each language has one edition-agnostic `images/<lang>/ToolDockerfile` that takes the edition image as `BASE_IMAGE` and is built twice. The images run on Ubuntu 26.04 and build Theia once in `base`, so adding a language never rebuilds the IDE.
+Each language has one edition-agnostic `images/<lang>/ToolDockerfile` that takes the edition image as `BASE_IMAGE` and is built twice. The language images run on Ubuntu 26.04. Theia is built once in `base`, so adding a language never rebuilds the IDE.
 
 In the installation chart, a template names an image. The artemis editions are usually unlisted templates that only Artemis links start. The standalone editions are listed and show as start tiles. See [Architecture](/developer/platform/architecture#domain-objects).
 
 ## The `eduide-session` extension
 
-The base image ships the `eduide-session` extension, built from the [EduIDE-control-plane](https://github.com/EduIDE/EduIDE-control-plane) repository at the commit in the build argument `EDUIDE_SESSION_COMMIT` of `images/base-ide/BaseDockerfile`. It replaces the old data injection and session monitor extensions. The IDE contacts the agent in the pod on the loopback interface, receives the launch data and sends activity heartbeats. See [Session Prewarming](/developer/platform/session-prewarming#launch-data-reaches-the-ide).
+The base image ships the `eduide-session` extension, built from the [EduIDE-control-plane](https://github.com/EduIDE/EduIDE-control-plane) repository at the commit in the build argument `EDUIDE_SESSION_COMMIT` of `images/base-ide/BaseDockerfile`. The IDE contacts the agent in the pod on the loopback interface, receives the launch data and sends activity heartbeats. See [Session Prewarming](/developer/platform/session-prewarming#launch-data-reaches-the-ide).
 
 `scripts/check-required-plugins.sh` runs in every `ToolDockerfile` and fails the build if a language patch removes `scorpio` or `eduide-session`.
 
@@ -94,7 +94,7 @@ The Theia server has no authentication of its own, so every image binds it to `1
 docker compose -f docker-compose.images.yml up --build java-17-standalone
 ```
 
-The IDE answers on `http://127.0.0.1:3103/`. Each service publishes its own port on `127.0.0.1`. Pull requests publish images with the tag `pr-<number>`, see [Deploying Pull Requests](/developer/guides/deploying-pull-requests).
+Each service publishes its own port on `127.0.0.1`. Open the IDE at `http://localhost:3103/` so webviews and the HTML preview work. Pull requests publish images with the tag `pr-<number>`, see [Deploying Pull Requests](/developer/guides/deploying-pull-requests).
 
 To add a language, copy `images/java-17` and follow the [walkthrough](https://github.com/EduIDE/EduIDE/blob/main/docs/how-to-build-ide-variants.md).
 

@@ -34,8 +34,8 @@ session is server-side; the tab is just a view of it. This is the one time
 reloading is the right answer.
 
 **"I can't push."** Almost always a git problem, not a platform problem - wrong
-branch, nothing committed, or a conflict. Treat it as you would in any other
-environment.
+branch, nothing committed, or a conflict. Treat it as you would on a local
+machine.
 
 **"My session closed."** It stopped after 60 minutes without input (the default),
 or reached its maximum session duration. The IDE warned after 50 minutes.
@@ -71,6 +71,6 @@ cluster; that is the trade for not having 200 local setups to debug.
   grades and what survives everything.
 - If something went wrong, report it even if it resolved itself. Use the GitHub
   issues of `EduIDE/EduIDE-control-plane` for the landing page and session handling,
-  `EduIDE/EduIDE` for the IDE itself, and GitHub Discussions for questions. Issues are public, so leave out
+  `EduIDE/EduIDE` for the IDE itself, and the GitHub Discussions of `EduIDE/EduIDE` for questions. Issues are public, so leave out
   personal data and Artemis links. A transient failure nobody reports is one
   nobody fixes.

@@ -5,52 +5,36 @@ sidebar_label: EduIDE Shared Cache
 
 # EduIDE Shared Cache
 
-## Overview
+The **EduIDE Shared Cache** repository provides an HTTP build cache server for **Gradle** and **Bazel** on Kubernetes. It implements the Gradle HTTP build cache API and the Bazel HTTP remote cache (action cache and content-addressable store), so sessions and CI pipelines can share build outputs.
 
-The **EduIDE Shared Cache** repository provides a high-performance, Kubernetes-native HTTP build cache server for both **Gradle** and **Bazel** builds. It implements the Gradle HTTP Build Cache API and the Bazel HTTP remote cache protocol (action cache + content-addressable store), allowing student sessions and CI/CD pipelines to share build artifacts through a single server. This significantly reduces build times and resource consumption across the EduIDE ecosystem.
+:::note Not in use
+No installation runs the cache today, and the `eduide` 3.x chart does not deploy it. The Java language images still read `BUILD_CACHE_ENABLED`, `BUILD_CACHE_URL` and `BUILD_CACHE_PUSH` (`images/java-*/gradle/remote-cache.gradle` in [EduIDE](/developer/projects/eduide)), so a session reaches the cache only when its template sets these variables.
+:::
 
-## Key Features
+## Features
 
-- **Gradle and Bazel Compatibility**: Implements both the Gradle HTTP Build Cache protocol and the Bazel HTTP remote cache (AC + CAS) through one service.
-- **In-Memory Storage**: Uses Redis for fast cache lookups and storage of build artifacts.
-- **Role-Based Authentication**: HTTP Basic Authentication with separate reader (read-only) and writer (read/write) roles for fine-grained access control.
-- **Artifact Validation**: Optional static analysis of uploaded Gradle artifacts, inspecting Java bytecode for forbidden API usage (network, process execution, reflection, filesystem) before an entry is admitted to the cache.
-- **CAS Integrity**: Optional content-hash verification for Bazel CAS uploads.
-- **Kubernetes-Native**: Designed with containerization in mind, including production-ready Helm charts for easy deployment.
-- **Observability**: Built-in Prometheus metrics, pre-built Grafana dashboard, Redis exporter sidecar, and structured JSON logging.
-- **Dependency Proxy**: Optional Reposilite integration for caching Maven/Gradle dependencies.
-- **Health Checks**: Kubernetes-ready liveness (`/ping`) and readiness (`/health`) probes.
-- **Resource Efficient**: Lightweight implementation with a minimal CPU and memory footprint (~256Mi RAM, ~100m CPU).
+- **Storage in Redis 7.**
+- **Two roles.** HTTP Basic authentication with a reader (read-only) and a writer (read and write).
+- **Artifact validation.** Optional static analysis of uploaded Gradle entries: it checks the Java bytecode for forbidden API use (network, process execution, reflection, file system) before the entry enters the cache.
+- **CAS integrity.** Optional hash check of Bazel CAS uploads.
+- **Dependency proxy.** Optional Reposilite subchart that caches Maven and Gradle dependencies.
+- **Observability.** Prometheus metrics, a Redis exporter sidecar and a ServiceMonitor.
 
-## Technical Details
+The server is written in Go with [Gin](https://github.com/gin-gonic/gin) and `go-redis`. The Helm chart `eduide-shared-cache` and the `gradle-cache` image release together.
 
-- **Language**: Go (Golang)
-- **Web Framework**: [Gin](https://github.com/gin-gonic/gin)
-- **Storage**: [Redis](https://redis.io/) 7
-- **Deployment**: Docker, Kubernetes, Helm
-- **Key Dependencies**:
-  - `github.com/gin-gonic/gin`: HTTP web framework.
-  - `github.com/redis/go-redis/v9`: Redis client for storage operations.
-  - `github.com/prometheus/client_golang`: Prometheus metrics instrumentation.
-
-## API Endpoints
+## API
 
 | Endpoint | Method | Auth | Description |
 |----------|--------|------|-------------|
-| `/ping` | GET | No | Health check (liveness probe) |
-| `/health` | GET | No | Storage connectivity check (readiness probe) |
+| `/ping` | GET | No | Liveness probe |
+| `/health` | GET | No | Storage connectivity (readiness probe) |
 | `/metrics` | GET | No | Prometheus metrics |
-| `/gradle/:key` | GET | reader/writer | Retrieve a Gradle cache entry |
-| `/gradle/:key` | HEAD | reader/writer | Check if a Gradle cache entry exists |
-| `/gradle/:key` | PUT | writer only | Store a Gradle cache entry (subject to artifact validation) |
-| `/bazel/ac/:hash` | GET | reader/writer | Retrieve a Bazel action-cache entry |
-| `/bazel/ac/:hash` | PUT | writer only | Store a Bazel action-cache entry |
-| `/bazel/cas/:hash` | GET | reader/writer | Retrieve a Bazel CAS blob |
-| `/bazel/cas/:hash` | PUT | writer only | Store a Bazel CAS blob (optional hash verification) |
-
-## Integration
-
-In the EduIDE ecosystem, **EduIDE Shared Cache** serves as a shared build cache for students working in cloud IDE sessions. When a student triggers a Gradle or Bazel build, previously computed build outputs are served from the shared cache, significantly reducing build times. Since many students work on the same exercise templates, cache hit rates are high and redundant compilation work is avoided across sessions.
+| `/gradle/:key` | GET, HEAD | reader or writer | Read or check a Gradle cache entry |
+| `/gradle/:key` | PUT | writer | Store a Gradle cache entry (subject to artifact validation) |
+| `/bazel/ac/:hash` | GET | reader or writer | Read a Bazel action cache entry |
+| `/bazel/ac/:hash` | PUT | writer | Store a Bazel action cache entry |
+| `/bazel/cas/:hash` | GET | reader or writer | Read a Bazel CAS blob |
+| `/bazel/cas/:hash` | PUT | writer | Store a Bazel CAS blob (optional hash check) |
 
 ## Repository
 

@@ -5,7 +5,7 @@ description: Looking at, stopping and cleaning up sessions and workspaces with k
 
 # Session Management
 
-Sessions and workspaces are Kubernetes objects. Users manage their own on the landing page: Start opens or resumes a session, Delete stops it and deletes its files. Admins look at everything with `kubectl` and the admin panel.
+Sessions (`IDESession`) and workspaces (`IDEWorkspace`) are Kubernetes objects. Users start, open and stop their sessions and delete their workspaces on the landing page. Admins look at everything with `kubectl` and the admin panel.
 
 ## Admin panel
 
@@ -30,13 +30,13 @@ kubectl -n <ns> get idesession <name> -o yaml
 | `status.lastActivity` | Last sign of use. Drives the idle timeout |
 | `status.timestamps` | `claimed`, `podReady`, `agentReady`, `ready` |
 
-Events on a session: `Claimed`, `Created`, `Ready`, `Ended`, `Reclaimed` and, as a warning, `Failed` with the code.
-Kubernetes keeps events for about an hour.
+Events on a session: `Claimed`, `Created`, `Ready`, `Ended`, `Reclaimed` and, as warnings, `Failed` with the code and `QuotaExceeded` when the namespace quota refused the pod.
+Kubernetes keeps events for about an hour. A failed session object stays 10 minutes, so the landing page can show the error.
 
 ## Timeouts
 
-A template sets three timeouts, default idle 60 minutes, warning 50 minutes, maximum 24 hours. Users get a warning in the IDE before the idle end. When one fires, the operator ends the session and deletes the pod.
-A temporary session is lost at that moment. A saved workspace stays.
+A template sets three timeouts: idle (default 60 minutes), warning (50 minutes) and maximum session duration (24 hours). The IDE warns after the warning time without activity and shortly before the maximum. When the idle timeout or the maximum fires, the operator stops the session and deletes the pod.
+The files of a temporary session are gone at that moment. A saved workspace stays.
 
 ## Stopping a session
 
@@ -76,7 +76,7 @@ kubectl -n <ns> describe ideworkspace <name>
 |---|---|
 | `session-limit-reached` | The user runs `sessionsPerUser` sessions already |
 | `workspace-limit-reached` | The user owns `workspaces.perUser` workspaces |
-| `rate-limited` | Too many launches per minute |
+| `rate-limited` | More than `rateLimit.launchesPerMinute` starts per minute |
 | `capacity-exhausted` | No room for the pod. See [Incident Response](incident-response.md) |
 
 These are not faults. Raise the value in the chart if the limit does not fit the course.

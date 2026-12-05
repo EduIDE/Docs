@@ -1,6 +1,6 @@
 ---
 title: Why EduIDE
-description: What EduIDE gives a course, in four points.
+description: What EduIDE gives a course, and what it costs.
 ---
 
 # Why EduIDE
@@ -14,7 +14,7 @@ The failure a student sees is the failure the grader sees.
 ## One click from Artemis
 
 A student opens the exercise in Artemis and clicks **Open online IDE**.
-The IDE starts with the repository already in place, and the Artemis view is ready for submitting.
+The IDE starts with the repository already cloned, and the Artemis view is ready for submitting.
 
 ## No installs
 
@@ -25,9 +25,9 @@ There is no setup session in week one and no support for different operating sys
 
 The platform starts many sessions at once.
 Pools keep idle instances ready for a lab start, and admins can raise them for a fixed date.
-Capacity is real but finite. Plan large starts with the admins, see [Cohort Management](../course-operations/cohort-management.md).
+Capacity is finite. Plan large starts with the admins, see [Cohort Management](../course-operations/cohort-management.md).
 
 ## What it costs
 
-You accept a managed environment, a network dependency and admins you rely on.
+You accept a managed IDE, a network dependency and admins you rely on.
 See [Limitations](../limitations/honest-limitations.md) and [Evaluating Course Fit](./course-fit.md).

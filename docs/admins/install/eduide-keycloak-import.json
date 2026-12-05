@@ -17,7 +17,8 @@
       ],
       "webOrigins": ["https://eduide.example.org"],
       "attributes": {
-        "post.logout.redirect.uris": "https://eduide.example.org/*"
+        "post.logout.redirect.uris": "https://eduide.example.org/*",
+        "pkce.code.challenge.method": "S256"
       },
       "defaultClientScopes": ["basic"],
       "optionalClientScopes": ["profile", "email"],

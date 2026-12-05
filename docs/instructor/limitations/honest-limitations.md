@@ -12,13 +12,13 @@ EduIDE has real advantages and real constraints.
 - It is not a replacement for every local development workflow.
 - Some native or specialized tooling does not fit.
 - A browser IDE depends on the network and on the platform. Outages affect the whole course.
-- The environment is managed, so unrestricted machine access is not the default.
+- The IDE is managed, so unrestricted machine access is not the default.
 - Sessions stop after 60 minutes without input (the default), and temporary sessions lose their files then.
 - Saved workspaces are deleted after a number of days without use (14 by default). They are not a backup.
-- Sessions with a saved workspace always start cold, so they start more slowly than a warm start.
+- Sessions with a saved workspace never use a pool, so they start more slowly.
 - The experience level resets to the starting level in every new session. `.vscode/eduide.json` sets the starting level, and students pick another level again.
-- The automatic clone from Artemis needs Artemis pull request #14702, which is not yet merged upstream.
-- The platform is new in 3.0.0 and still in active development, so expect bugs.
+- The automatic clone from Artemis needs Artemis 10.8 or later.
+- The control plane is new in 3.0.0 and still in active development, so expect bugs.
 - Capacity is finite. Large starts need planning.
 
 ## Teaching implications

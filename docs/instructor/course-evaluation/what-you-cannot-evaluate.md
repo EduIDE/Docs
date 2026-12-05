@@ -5,7 +5,7 @@ description: What not to overinterpret from a short EduIDE evaluation.
 
 # What You Cannot Evaluate
 
-There are several things instructors should not overclaim after a short pilot or a single demo.
+Do not overclaim after a short pilot or a single demo.
 
 ## Things a short evaluation does not prove
 
@@ -26,4 +26,4 @@ There are several things instructors should not overclaim after a short pilot or
 
 ## Honest framing
 
-An evaluation can show that EduIDE is promising for a course. It usually cannot prove that every edge case is solved. Instructors should evaluate course fit and operational readiness separately.
+An evaluation can show that EduIDE is promising for a course. It cannot prove that every edge case is solved. Evaluate course fit and operational readiness separately.

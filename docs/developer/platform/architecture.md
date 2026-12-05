@@ -5,7 +5,7 @@ description: How the EduIDE control plane starts browser IDE sessions on Kuberne
 
 # Architecture
 
-EduIDE runs a **browser IDE session** for each user as an isolated pod in Kubernetes. The **control plane** starts the right IDE for the right user, exposes it under a URL, attaches storage where needed and ends the session when it is no longer wanted.
+EduIDE runs each session as an isolated pod in Kubernetes. The control plane starts the IDE for the user, exposes it under a URL, attaches the workspace volume where needed and stops the session when it is no longer used.
 
 The control plane lives in [EduIDE-control-plane](https://github.com/EduIDE/EduIDE-control-plane). One deployment (one namespace, for example a course or an exam) runs its own operator, service and authz. Deployments share nothing.
 
@@ -18,10 +18,11 @@ The control plane lives in [EduIDE-control-plane](https://github.com/EduIDE/EduI
 | **operator** | Reconciles the custom resources `IDETemplate`, `IDEPool`, `IDESession` and `IDEWorkspace`. Owns pods, services, routes, token Secrets and volumes. Claims idle instances, enforces timeouts and capacity. One active replica. |
 | **service** | REST API `/api/v1` for the landing page and integrations. Verifies the OIDC token, validates launch data against the template allowlist and creates the session. Streams progress as Server-Sent Events. Creates no pods. |
 | **authz** | Envoy ext_authz service. Lets only the owner of a `Ready` session reach its IDE. Fails closed. |
-| **agent** | Sidecar in every session pod and the only door into it. Checks the instance token, holds the launch data in memory and reports activity. |
+| **agent** | Sidecar in every session pod and the only way into it. Checks the instance token, holds the launch data in memory and reports activity. |
+| **git-proxy** | From 3.1.0, only with Git providers configured. Adds the user's token to Git traffic of a session, see [Git Accounts](./git-accounts). |
 | **pool scaler** | Sets how many idle instances each pool keeps ready. |
 | **landing page** | Start tiles, "Your sessions" overview, public status page and the read-only admin panel. |
-| **`eduide-session`** | IDE extension. Reads the launch data from the agent on the loopback interface and sends activity heartbeats. It replaces the old data injection and session monitor extensions. |
+| **`eduide-session`** | IDE extension. Reads the launch data from the agent on the loopback interface and sends activity heartbeats. |
 
 External systems are Envoy Gateway (version 1.8 or newer), an OIDC provider such as Keycloak and the Kubernetes API. Artemis opens the landing page with a link, see [External Session Launch](./external-integration).
 
@@ -50,7 +51,7 @@ A deployment serves three host names:
 
 | Host | Serves |
 | --- | --- |
-| service (landing page) host | The landing page on `/` and the API on `/api/` |
+| service host | The landing page on `/` and the API on `/api/` |
 | instance host | One route per session, `https://<instance host>/<instance id>/` with a random instance id |
 | webview host | Webviews and the mini browser, one fixed name, by default `webview.<instance host>` |
 
@@ -61,7 +62,7 @@ Each host needs one certificate for its own name. A session never needs a certif
 The Envoy Gateway enforces the login and the owner check before a request reaches a pod:
 
 1. A `SecurityPolicy` runs the OIDC login against the identity provider.
-2. `authz` allows a request only if the first path segment is a `Ready` session of the logged-in user. Everything else gets 403.
+2. `authz` allows a logged-in user only if the first path segment is the instance of a `Ready` session the user owns. Everything else gets 403.
 3. The route adds the instance token header. The agent forwards a request to the IDE only with a valid token.
 4. NetworkPolicies deny all other traffic into the session pod. The IDE listens on `127.0.0.1` only, so the agent is the only way in.
 

@@ -8,8 +8,8 @@ description: A short checklist before the first lab on EduIDE.
 ## Weeks before
 
 - Confirm the languages and editions your installation offers.
-- Check that your Artemis includes pull request #14702 (not yet merged upstream). Without it, the exercise does not clone itself.
-- Ask for your Artemis server and repository host to be on the list of trusted hosts.
+- Check that your Artemis runs version 10.8 or later. Before that, the exercise does not clone itself.
+- Ask for your Artemis server and repository host to be on the list of allowed hosts.
 - Decide: saved workspace or temporary session, and the retention.
 - Tell the admins the date, the time and the number of students.
 
@@ -22,7 +22,7 @@ description: A short checklist before the first lab on EduIDE.
 ## In the lab
 
 - Ask students to start the IDE a few minutes early and not to reload while it starts.
-- Say once: push before you leave, and a session stops after 60 minutes without input.
+- Say once: push before you leave, and a session stops after 60 minutes without input (the default).
 - Know the contact for platform problems, and have a plan if the platform is down.
 
 ## After the lab

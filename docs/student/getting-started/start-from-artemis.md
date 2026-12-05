@@ -7,8 +7,10 @@ description: Open your exercise in EduIDE directly from Artemis.
 
 Use this path when you begin from an Artemis exercise page.
 
-:::note Artemis support
-Passing your repository and access token to EduIDE needs a change in Artemis that is not yet merged upstream (Artemis pull request #14702). Your Artemis server must include it before the exercise clones itself. Until then, you can start EduIDE from Artemis, but you may have to clone the repository yourself. Ask your instructor which applies.
+:::note Artemis version
+Artemis passes your repository and access token to EduIDE from Artemis 10.8 on.
+With an older Artemis server, EduIDE starts but may not clone the exercise, and you have to clone it yourself.
+Ask your tutor if the exercise does not clone.
 :::
 
 ## 1) Start the exercise
@@ -36,11 +38,11 @@ Ask your tutor.
 EduIDE clones your repository into the empty workspace.
 A **Preparing your workspace** notification shows the steps.
 The notification never shows passwords or tokens.
-If your project folder already has files from a different repository, EduIDE keeps them and shows the warning "The exercise was not cloned because this workspace already contains files".
+If the project folder already holds the exercise repository, EduIDE keeps it and skips the clone.
+If it holds other files, EduIDE keeps them, clones nothing and shows the warning "The exercise was not cloned because this workspace already contains files".
 Push or back up your work first, then start a new session to get the exercise. Empty the project folder only when nothing in it is needed.
-If the project folder already holds the exercise repository, EduIDE keeps it and skips the clone without a warning.
 
-In Java exercises with Gradle, Artemis sessions prepare Gradle in the background by themselves.
+In Java exercises with Gradle, the IDE prepares Gradle in the background, so your first build is faster.
 
 ## 5) Use one browser tab
 
