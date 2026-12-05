@@ -56,7 +56,9 @@ In the app window, the usual shortcuts work:
 
 ### Option 2: full screen with all shortcuts
 
-Choose **View > Appearance > Full Screen with All Shortcuts**, or run **Full Screen with All Shortcuts** from the command palette.
+Click the full screen button (icon "screen full") at the right end of the menu bar, in the top right corner of the IDE.
+Its tooltip explains the shortcuts.
+Alternatively, choose **View > Appearance > Full Screen with All Shortcuts**, or run **Full Screen with All Shortcuts** from the command palette.
 This works in Chrome and Edge only.
 You get the same shortcuts as in the app.
 
@@ -64,7 +66,7 @@ Chrome and Edge may ask once for permission to use the keyboard (Keyboard Lock).
 Allow it.
 If you decline, full screen still works, but the browser keeps its shortcuts.
 
-Hold Esc to leave full screen.
+To leave full screen, click the same button again, or hold Esc.
 
 ## Terminal shortcuts on Linux and Windows
 
