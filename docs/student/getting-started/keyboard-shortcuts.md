@@ -15,15 +15,18 @@ The IDE never receives them, so it cannot react to them.
 
 Ctrl/Cmd+W closes the browser tab, not a file.
 Before it does, EduIDE asks "Leave site?", so you do not lose your session by accident.
+If the tab closes anyway, open the session again from the landing page; it keeps running on the server.
+
+The first time you open EduIDE in a browser, a tip about this appears for 15 seconds.
 
 ## In a browser tab
 
 | Windows / Linux | macOS | Action |
 |---|---|---|
-| Alt+W | Alt+W | Close file |
-| Alt+Shift+W | Alt+Shift+W | Close all files |
-| Alt+N | Alt+N | New file |
-| Alt+Shift+T | Alt+Shift+T | Reopen closed file |
+| Alt+W | Option+W | Close file |
+| Alt+Shift+W | Option+Shift+W | Close all files |
+| Alt+N | Option+N | New file |
+| Alt+Shift+T | Option+Shift+T | Reopen closed file |
 | Ctrl+Alt+D | Cmd+Alt+D | Next file |
 | Ctrl+Alt+A | Cmd+Alt+A | Previous file |
 | Ctrl+P | Cmd+P | Go to file |
@@ -81,7 +84,7 @@ In a browser tab, use these instead:
 
 | Instead of | Use |
 |---|---|
-| Ctrl+W | Alt+Backspace |
+| Ctrl+W | Alt+Backspace (Option+Backspace on macOS) |
 | Ctrl+N | Down arrow |
 
 ## Change shortcuts yourself
