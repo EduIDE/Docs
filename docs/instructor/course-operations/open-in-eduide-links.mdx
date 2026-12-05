@@ -38,7 +38,7 @@ If the repository has a Gradle wrapper, the IDE asks before it runs the build to
 | `https` only | The installation refuses any other scheme |
 | Hosted on an allowed Git host (on the TUM installations `github.com`, `gitlab.com` and `codeberg.org`) | Each installation keeps a list of hosts it clones from (`allowedHosts`, see [Templates and Pools](/admins/platform/templates-and-pools)). Ask the admins to add your host, for example your own GitLab, Gitea or Forgejo server. With Git accounts, the hosts that students can connect count as allowed too. A link to another host shows an error that names the host and starts nothing |
 | Public, unless the installation has [Git accounts](#git-accounts) | A link must never carry a password or token. For private repositories, see [Git accounts](#git-accounts) and [below](#private-repositories) |
-| No query or fragment in the URL | The installation refuses them |
+| No query or fragment in the URL | Use the plain repository URL. The link builder refuses a query or fragment |
 
 ## Link parameters
 

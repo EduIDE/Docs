@@ -9,7 +9,7 @@ EduIDE collects as little personal data as it can. This page lists what exists, 
 
 ## Pseudonymous ids
 
-Logs, traces and the admin API show a user as a pseudonym: an HMAC-SHA256 of the owner name with the salt of the deployment, 16 hex characters in logs.
+Logs, traces and the admin API show a user as a pseudonym: an HMAC-SHA256 of the owner name with the salt of the installation, 16 hex characters in logs.
 No name, e-mail address, token or cookie appears in logs, traces, metrics or status objects.
 Without the salt nobody can map a pseudonym back to a name. Keep the salt (`userSalt.secretName`) as secret as a password. With the salt and a list of names, you can compute the pseudonym of a user to follow a trace for support.
 The label `eduide.github.io/owner-hash` on sessions, workspaces, claimed pods and Git account Secrets is a plain SHA-256 of the owner name, not salted. It only makes names label-safe. Anyone who can read the namespace can match it against a list of names, so treat namespace read access as access to owner names.

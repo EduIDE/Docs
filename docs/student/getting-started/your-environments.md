@@ -27,7 +27,7 @@ If it stopped and has a saved workspace, EduIDE starts a new session on the same
 
 You do not stop a session from the landing page.
 It stops by itself after a period without input, or at the maximum session duration.
-To end it now, delete the entry.
+To end it now, delete the entry. For a saved workspace, this also deletes your files.
 
 ## Delete
 

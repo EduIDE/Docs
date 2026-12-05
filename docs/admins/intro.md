@@ -1,6 +1,6 @@
 ---
 title: Admin Overview
-description: What an admin runs for EduIDE 3.0, how the parts fit together, and the order in which to read this section.
+description: What an admin runs for EduIDE 3.x, how the parts fit together, and the order in which to read this section.
 ---
 
 # Admin Overview
@@ -48,10 +48,5 @@ Moving an existing installation is a migration with a parallel run, see [Upgrade
 6. [Upgrades](maintenance/upgrades.md), [Rollback](maintenance/rollback.md) and the [Release Policy](maintenance/release-policy.md): keep it current.
 
 Adding a second course or department: [Adding an Installation](install/adding-an-installation.md).
-
-:::note Artemis links
-Artemis passes the token and the repository URL in the URL fragment.
-This needs Artemis 10.8 or newer ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
-:::
 
 The control plane repository, [EduIDE-control-plane](https://github.com/EduIDE/EduIDE-control-plane), holds the architecture notes, the decisions (ADRs) and the runbooks this section summarizes.

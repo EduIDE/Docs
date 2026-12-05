@@ -18,7 +18,7 @@ sidebar_label: EduIDE Control Plane
 | `extensions/eduide-session/` | The IDE extension that receives the launch data and reports activity |
 | `clients/typescript/` | The generated TypeScript client of the REST API |
 | `charts/` | Helm charts for the CRDs, the control plane and the landing page |
-| `test/` | End-to-end tests on kind, a fake IDE and a fake Git provider |
+| `test/` | End-to-end tests on kind with a fake IDE and a fake Git provider, and scale tests on kwok |
 | `docs/` | Architecture, ADRs, contracts, operations, development |
 
 `usage-export` writes aggregated, anonymous usage data from Prometheus, see [`docs/operations/usage-export.md`](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/operations/usage-export.md).

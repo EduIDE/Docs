@@ -36,7 +36,7 @@ templates:
 
 | Key | Meaning |
 |---|---|
-| `displayName`, `image`, `tag` | Display name, image, image tag (digest pin allowed: `tag: 3.1.0@sha256:...`). An empty tag means the chart version |
+| `displayName`, `image`, `tag` | Display name, image, image tag (digest pin allowed: `tag: 3.1.0@sha256:...`). An empty tag falls back to `images.tag`, then to the `appVersion` of the chart (3.1.0 for chart 3.1.1) |
 | `listed` | `true`: a start tile on the landing page. `false`: only by name through Artemis links and the API |
 | `resources`, `port`, `placement` | Pod resources, IDE port, node placement |
 | `buildSystems` | Starter projects a session may pick (launch data key `TEMPLATE`) |
@@ -88,7 +88,7 @@ Add every Git and Artemis host your users need, and nothing else.
 Set it only for templates that Artemis opens. See [Session Hardening](../security/session-hardening.md).
 
 :::note Artemis
-Artemis passes the launch data in the URL fragment from Artemis 10.8 on ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
+From Artemis 10.8 on ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)), Artemis puts the Artemis token and a repository URL with credentials into the URL fragment instead of the query. Older Artemis versions pass them in the query, which the landing page still accepts (deprecated). Cloning from Artemis works with both.
 :::
 
 ## Checking

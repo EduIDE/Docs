@@ -42,11 +42,11 @@ Artemis opens the landing page with the template name and passes the access toke
 The query holds only non-secret values such as the template and the Artemis URL.
 This needs Artemis 10.8 or later.
 The repository host must be on the installation's list of allowed hosts, or the start fails with an error that names the host.
-Older links that carry the token or a repository URL with credentials in the query still work, but they are deprecated.
+Older Artemis versions put the token and the repository URL in the query. Such links still work, but they are deprecated.
 
 ## Starting level
 
-Put `.vscode/eduide.json` into the exercise template, or set **Online IDE Experience Level** in the Artemis exercise (Artemis 10.4 or later), to set the starting experience level.
+Put `.vscode/eduide.json` into the exercise template, or set **Starting experience level in the Online IDE** in the Artemis exercise (Artemis 10.4 or later), to set the starting experience level.
 See [Customizable Features](../course-evaluation/customizable-features.md#experience-levels).
 
 ## Run and debug entries

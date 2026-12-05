@@ -8,7 +8,7 @@ description: How Artemis and other systems start an EduIDE session, with the lin
 This page describes how an external system, primarily [Artemis](https://github.com/ls1intum/Artemis), starts an EduIDE session for a user.
 
 :::note Artemis version
-Artemis builds the fragment link below from version 10.8 on ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
+Artemis builds the fragment link below from version 10.8 on ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)). Older versions send `artemisToken` and `gitUri` in the query, which the landing page still accepts, see the deprecation note below. Cloning works with both.
 :::
 
 ## Overview
@@ -65,7 +65,7 @@ The rules for the usual keys:
 - `GIT_URI` accepts user info only if the key rule sets `allowCredentials`, which needs the format `HTTPSURL`. Deployments set it only for templates that Artemis opens. The host allowlist and the `https` rule still apply.
 - `GIT_USER` and `GIT_MAIL` come from the token.
 - `ARTEMIS_TOKEN` has the format `Token`: printable ASCII without whitespace, up to `maxLength`.
-- `TEMPLATE` accepts only the starter project ids the template lists (`buildSystems` in the `eduide` chart).
+- `TEMPLATE` accepts the starter project ids in `buildSystems` of the `eduide` chart. A template without that list accepts any id of the form `[a-z0-9-]{1,32}`.
 
 An unknown key answers `400` with the code `unknown-key`. There is no way to make the control plane read other Secrets or ConfigMaps. The payload is at most 8 KiB.
 

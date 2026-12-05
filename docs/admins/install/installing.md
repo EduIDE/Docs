@@ -14,12 +14,13 @@ The installation chart `eduide` and the cluster chart `eduide-cluster` always sh
 
 ```bash
 export EDUIDE_CHART=oci://ghcr.io/eduide/charts/eduide
-export EDUIDE_VERSION=3.0.3
+export EDUIDE_VERSION=3.1.1
 export EDUIDE_CLUSTER_CHART=oci://ghcr.io/eduide/charts/eduide-cluster
 export EDUIDE_CRDS_CHART=oci://ghcr.io/eduide/eduide-control-plane/charts/eduide-control-plane-crds
-export EDUIDE_CRDS_VERSION=0.2.5   # the CRD version that EDUIDE_VERSION pins; from 3.1.0 on equal to EDUIDE_VERSION
+export EDUIDE_CRDS_VERSION=3.1.1   # the CRD chart that eduide-cluster $EDUIDE_VERSION pins
 ```
 
+`helm show chart $EDUIDE_CLUSTER_CHART --version $EDUIDE_VERSION` shows the pinned CRD chart under `dependencies`.
 Pass a release candidate such as `3.1.0-rc.1` explicitly in `EDUIDE_VERSION`, because `helm` skips prereleases otherwise.
 :::
 
@@ -65,7 +66,7 @@ kubectl -n eduide-<deployment> create secret generic eduide-oidc \
 ## 3. Values
 
 Hosts, gateway and OIDC settings appear in the control plane block and the landing page block. State them once with YAML anchors. The chart refuses to render when the two blocks disagree, and when the landing page `keycloak.clientId` is not in `oidc.clientIDs`.
-This example uses one client `eduide` for the landing page and the gateway. For a [separate gateway client](keycloak.md#separate-gateway-client), set `gatewayClientID` to it.
+This example uses the two clients from [Setting Up Keycloak](keycloak.md): `eduide` for the landing page and `eduide-gateway` for the gateway.
 
 ```yaml
 x-hosts: &hosts
@@ -100,7 +101,7 @@ eduide-control-plane:
     oidc:
       issuerURL: https://keycloak.example.org/realms/eduide
       clientIDs: [eduide]
-      gatewayClientID: eduide
+      gatewayClientID: eduide-gateway
       admin: {rolePath: resource_access.eduide.roles, role: eduide-admin}
     admin:
       prometheusURL: http://prometheus-operated.monitoring:9090
@@ -138,7 +139,7 @@ The `values.yaml` of the installation chart and of its subchart `eduide-control-
 |---|---|
 | `eduide-control-plane.config.deployment` | Short name of the installation, used in metrics and traces. Unique per cluster. |
 | `...config.hosts.*`, `...config.gateway.*` | The three hostnames and the Gateway all routes attach to. |
-| `...config.oidc.issuerURL`, `clientIDs`, `gatewayClientID` | The realm, the clients whose tokens the service accepts (the landing page client), and the gateway client. |
+| `...config.oidc.issuerURL`, `clientIDs`, `gatewayClientID` | The realm, the clients whose tokens the service accepts (the landing page client), and the confidential gateway client. |
 | `...config.allowedHosts` | Git and Artemis hosts users may pass in. See [Templates and Pools](../platform/templates-and-pools.md). |
 | `...config.sessionsPerUser` | Parallel sessions per user (default 3). |
 | `...config.workspaces.*` | Storage class, size, retention, grace and the workspace limit per user. See [Storage and Workspaces](../platform/storage-and-workspaces.md). |
@@ -163,16 +164,16 @@ Unknown keys under `eduide-control-plane.config` make the binaries fail on start
 ### Keycloak
 
 [Setting Up Keycloak](keycloak.md) walks through the realm, the clients, the admin role and the token check with screenshots.
-Two uses need a client in the realm of the installation:
+The realm of the installation needs two clients:
 
 | Use | Settings |
 |---|---|
 | Landing page | Public client (**Client authentication** off), valid redirect URI `https://<service host>/*`, web origin `https://<service host>`. The client id goes into `oidc.clientIDs` and the landing page `keycloak.clientId`. |
-| Gateway | Valid redirect URI `https://<instance host>/oauth2/callback`. The client id is `oidc.gatewayClientID` and the audience `authz` checks. |
+| Gateway | Confidential client (**Client authentication** on), exactly one valid redirect URI `https://<instance host>/oauth2/callback`. The client id is `oidc.gatewayClientID` and the audience `authz` checks. Its secret goes into `eduide-oidc`. Never list it in `oidc.clientIDs`. |
 
 The landing page signs in in the browser and has no secret, so its client must stay public. A confidential landing page client breaks every landing page login.
-One public client, for example `eduide`, can serve both uses. Envoy Gateway still requires a secret: `eduide-oidc` must hold a non-empty `client-secret`, which Keycloak does not check for a public client.
-The control plane recommends a [separate confidential gateway client](keycloak.md#separate-gateway-client), and [Git accounts](../platform/git-accounts.md) require it: with one shared public client, script in a session can get a token that the API accepts.
+Do not use one public client for both: script in a session could then get a token that the API accepts, see [Separate gateway client](keycloak.md#separate-gateway-client). [Git accounts](../platform/git-accounts.md) require two clients.
+The control plane still accepts one shared client. Installations that run with one split it as described there.
 
 The tokens must carry the claim named in `oidc.userClaim` (default `preferred_username`), plus `name` and `email`. The default client scopes of Keycloak add them. [Mappers on the client](keycloak.md#6-mappers-on-the-client) keep the tokens smaller.
 Envoy offers only the curves X25519 and P-256 for upstream TLS. If your identity provider accepts neither, the gateway login fails.
@@ -206,6 +207,6 @@ kubectl -n eduide-<deployment> get networkpolicy
   If they answer, the CNI does not enforce policies. Do not release the installation.
 
 :::note Artemis links
-Artemis passes the token and the repository URL in the URL fragment. This needs Artemis 10.8 or newer ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)).
+From Artemis 10.8 ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)), Artemis passes the token and a repository URL with credentials in the URL fragment. Older Artemis versions pass them in the query (`?artemisToken`, `?gitUri`), which the landing page still accepts with a deprecation warning in the browser console.
 For templates that Artemis starts, set `templateDefaults.gitUriAllowCredentials: true` (or `gitUriAllowCredentials` per template), so the repository URL may carry the student's token.
 :::

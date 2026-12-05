@@ -111,7 +111,7 @@ The JavaScript image ships `tsx`, which runs TypeScript without a build step.
 
 ### Other languages
 
-The starter projects of every image contain a working `tasks.json` and `launch.json`.
+The starter projects contain a working `tasks.json`, and all but the Web starter project a `launch.json`.
 Copy them as a starting point: start a session with the language from the landing page, pick the matching starter project and open the `.vscode` folder.
 The debugger for a language is only available in the image of that language.
 

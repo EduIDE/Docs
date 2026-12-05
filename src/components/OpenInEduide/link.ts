@@ -11,7 +11,7 @@ export type Installation = {
 
 export const INSTALLATIONS: Installation[] = [
   {
-    host: 'eduide.artemis.cit.tum.de',
+    host: 'eduide.aet.cit.tum.de',
     label: 'TUM',
     templates: [
       {name: 'java-17-standalone', label: 'Java 17'},

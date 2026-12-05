@@ -61,7 +61,7 @@ Each host needs one certificate for its own name. A session never needs a certif
 
 The Envoy Gateway enforces the login and the owner check before a request reaches a pod:
 
-1. A `SecurityPolicy` runs the OIDC login against the identity provider.
+1. A `SecurityPolicy` runs the OIDC login against the identity provider with the confidential gateway client (for example `eduide-gateway`). The landing page logs in with its own public client.
 2. `authz` allows a logged-in user only if the first path segment is the instance of a `Ready` session the user owns. Everything else gets 403.
 3. The route adds the instance token header. The agent forwards a request to the IDE only with a valid token.
 4. NetworkPolicies deny all other traffic into the session pod. The IDE listens on `127.0.0.1` only, so the agent is the only way in.

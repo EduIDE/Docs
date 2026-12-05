@@ -8,7 +8,7 @@ description: A short checklist before the first lab on EduIDE.
 ## Weeks before
 
 - Confirm the languages and editions your installation offers.
-- Check that your Artemis runs version 10.8 or later. Before that, the exercise does not clone itself.
+- Check your Artemis version. From 10.8 on, Artemis passes the access token in the URL fragment. Older versions still work but use a deprecated link.
 - Ask for your Artemis server and repository host to be on the list of allowed hosts.
 - Decide: saved workspace or temporary session, and the retention.
 - Tell the admins the date, the time and the number of students.

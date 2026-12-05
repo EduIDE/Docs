@@ -26,8 +26,8 @@ Git accounts ship with EduIDE 3.1.0: control plane, `eduide` chart and IDE image
 
 ## Prerequisites
 
-- Chart `eduide` 3.1.0 or later and IDE images 3.1.0 or later. They carry `eduide-session` 0.3.0 and Scorpio 3.5.0. Images with `eduide-session` 0.2.0 work without the **Approve** notice. Older images do not reach the proxy.
-- Two Keycloak clients, a public one for the landing page and a confidential one for the gateway, see [Two OIDC clients](access-control.md#two-oidc-clients). With one shared client, code in a session can approve repositories for itself.
+- Chart `eduide` 3.1.1 or later and IDE images 3.1.0 or later. The images carry `eduide-session` 0.3.0, which routes Git through the proxy and shows the **Approve** notice. Git in older images bypasses the proxy and uses no account. Chart 3.1.0 also works, but does not refresh expiring GitHub tokens (see [Step 1](#step-1-github)).
+- Two Keycloak clients, a public one for the landing page and a confidential one for the gateway, see [Two OIDC clients](access-control.md#two-oidc-clients). With one shared client, code in a session can approve repositories for itself, so [split it](access-control.md#split-a-shared-client) first.
 - The landing page on `hosts.service`. The OAuth flow ends on `https://<hosts.service>/git/callback`, a route of the landing page.
 - A CNI that enforces NetworkPolicies, see [Session Hardening](../security/session-hardening.md).
 - Outbound HTTPS to each provider host from the service (OAuth, account lookup, preflight) and from the `git-proxy` (Git traffic). The `git-proxy` may reach DNS, the internal port of the service and HTTPS to the internet without private and link-local ranges. For a provider on a private address, add a rule with `networkPolicy.gitProxyEgressExtra`.
@@ -54,6 +54,7 @@ A GitHub OAuth App has one callback URL, which contains the host of the installa
 4. Click **Generate a new client secret**, copy it once and put it into a Secret as in [Step 3](#step-3-put-the-credentials-into-the-cluster).
 
 GitHub asks students for the scope `repo`, full control of private repositories. GitHub OAuth Apps have no narrower scope. EduIDE limits the effect in other ways, see [Security summary](#security-summary).
+A GitHub token does not expire, unless the app issues expiring tokens: then it lives eight hours, and the service refreshes it from chart 3.1.1 on. With chart 3.1.0 such an account stops working after eight hours.
 If the organisation that owns a repository restricts third-party OAuth apps, an owner of that organisation must approve the app first. Until then students see "not found, or your GitHub account has no access".
 
 For a GitHub Enterprise Server, register the app there and configure a provider with `type: github` and that host.
@@ -330,7 +331,7 @@ The login, id, name and no-reply e-mail are personal data. Mention the feature i
 Residual risks:
 
 - Code in the session can read and push the session repository while it runs. That is the purpose of the feature.
-- GitHub tokens do not expire until the student or EduIDE revokes them, and the GitHub scope is broad. A compromised `git-proxy` sees tokens in transit.
+- A GitHub token without expiry stays valid until the student or EduIDE revokes it, and the GitHub scope is broad. A compromised `git-proxy` sees tokens in transit.
 - The service can list and update every Secret of its namespace while the feature is on.
 - A connect state is not single use. The 10 minute expiry, the single-use code of the provider and the owner check bound a replay.
 

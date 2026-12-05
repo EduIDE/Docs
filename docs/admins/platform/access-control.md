@@ -31,7 +31,7 @@ Why two: the API trusts a token of a client in `oidc.clientIDs` as the user.
 Code in a session runs on the instance or webview host. With one public client that has a redirect URI there, that code can run its own login and call the API as the student, for example to approve repositories for [Git accounts](git-accounts.md).
 A confidential gateway client needs a secret that only the gateway holds, and the API rejects its tokens.
 
-Every current installation still shares one public client for both uses. The control plane accepts that, but split it before you turn on Git accounts.
+The TUM installations still share one public client for both uses, which the control plane does not reject. Split such a client as below, at the latest before you turn on Git accounts.
 
 :::danger Never switch the landing page client to confidential
 The landing page is a browser app and has no secret. Its client must stay public: **Client authentication** off.
@@ -49,7 +49,7 @@ This procedure is not yet tested on a real installation. Try it on a test realm 
 4. Verify in a private browser window: sign in on the landing page, start a session, open the IDE.
 5. Only now remove the instance host redirect URI and web origin (and a webview host entry, if any) from the old client. Keep `https://<service host>/*`.
 
-To go back before step 5, set `oidc.gatewayClientID` to the old client and deploy. After step 5, first restore the old client's redirect URIs.
+To go back before step 5, set `oidc.gatewayClientID` to the old client, restore the old secret value and deploy. After step 5, first restore the old client's redirect URIs.
 More screenshots: [Separate gateway client](../install/keycloak.md#separate-gateway-client).
 
 The claim in `oidc.userClaim` (default `preferred_username`) is the owner name. If it differs from what a user sees in the identity provider, sessions show 403 for their owner, see the [authz runbook](../operations/incident-response.md#authz-errors).

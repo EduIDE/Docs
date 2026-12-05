@@ -26,7 +26,7 @@ eduide-control-plane:
 | `monitoring.podMonitor.enabled` | A PodMonitor for all components. Needs the Prometheus Operator |
 | `monitoring.rules.enabled` | PrometheusRule with the alerts and the `eduide:usage:*` recording rules. `rules.extraLabels` adds labels to every alert, for example for Alertmanager routing |
 | `monitoring.rules.certificates` | Certificate alerts (under 21 days left, not ready for an hour). Turn off if a cluster-wide rule exists |
-| `monitoring.dashboard.enabled` | One ConfigMap with the Grafana dashboards "EduIDE control plane" and "EduIDE usage". `dashboard.namespace` places it where the Grafana sidecar looks, for example `cattle-dashboards`. Outside the deployment namespace the deploy credentials need write access there |
+| `monitoring.dashboard.enabled` | One ConfigMap with the Grafana dashboards "EduIDE control plane" and "EduIDE usage". `dashboard.namespace` places it where the Grafana sidecar looks, for example `cattle-dashboards`. Outside the namespace of the installation the deploy credentials need write access there |
 | `networkPolicy.monitoringNamespace` | The namespace of the Prometheus that scrapes the metrics ports |
 
 Metrics ports: operator `:9464`, service, authz and `git-proxy` `:9090`, all on `/metrics`. The PodMonitor scrapes every 10 seconds.
@@ -83,10 +83,10 @@ kubectl -n <namespace> port-forward svc/jaeger-collector 16686:16686
 ```
 
 Search service `eduide-service`, operation `launch`, with a tag such as `eduide.session=<name>`, `eduide.template=<name>` or `error=true`.
-`eduide.user_id` is a pseudonym, an HMAC of the owner with the salt of the deployment. Names and e-mail addresses are never in a span.
+`eduide.user_id` is a pseudonym, an HMAC of the owner with the salt of the installation. Names and e-mail addresses are never in a span.
 Warm start budget: `start` under 2 s. Cold start: under 30 s at p95.
 Set `admin.links.traceUrlTemplate` to make the admin panel link to traces.
-The span tree, normal durations and the span to cause table are in the [tracing guide](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/operations/tracing.md). Record normal values from your own deployment before you alert on the browser phases.
+The span tree, normal durations and the span to cause table are in the [tracing guide](https://github.com/EduIDE/EduIDE-control-plane/blob/main/docs/operations/tracing.md). Record normal values from your own installation before you alert on the browser phases.
 
 ## Logs
 

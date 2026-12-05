@@ -22,7 +22,7 @@ EduIDE is usually a strong fit when:
 
 EduIDE integrates with Artemis through its Artemis and Scorpio extensions.
 Artemis opens the exercise in the Artemis edition of the IDE and passes the repository and an access token to it.
-That hand-over needs Artemis 10.8 or later.
+From Artemis 10.8 on, these travel in the URL fragment, so they stay out of server logs.
 
 If Artemis is already part of the course, or under evaluation, EduIDE fits more naturally than a generic hosted IDE: exercise, IDE and submission sit in one workflow.
 
