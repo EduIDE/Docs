@@ -31,6 +31,9 @@ Before it does, EduIDE asks "Leave site?", so you do not lose your session by ac
 | Ctrl+\` | Ctrl+\` | Terminal |
 | Ctrl+J | Cmd+J | Toggle bottom panel |
 
+On a Mac, Cmd+Alt+D is the system shortcut that shows and hides the Dock, so it does not reach the browser by default.
+Use Cmd+P (go to file) to switch files, or use the installed app or full screen, where Ctrl+Tab works.
+
 ## Get the usual shortcuts back
 
 You have two options.
@@ -65,12 +68,14 @@ Hold Esc to leave full screen.
 
 ## Terminal shortcuts on Linux and Windows
 
-In a browser tab, the browser takes two shell shortcuts of the terminal:
+In a browser tab, the browser takes three shell shortcuts of the terminal:
 
 - Ctrl+W (delete word)
 - Ctrl+N (next history entry)
+- Ctrl+T (swap characters)
 
-Use the app or full screen, or use these instead:
+In the installed app and in full screen, the shell gets Ctrl+W and Ctrl+N.
+In a browser tab, use these instead:
 
 | Instead of | Use |
 |---|---|
