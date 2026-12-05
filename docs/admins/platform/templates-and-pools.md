@@ -36,7 +36,7 @@ templates:
 
 | Key | Meaning |
 |---|---|
-| `displayName`, `image`, `tag` | Display name, image, image tag (digest pin allowed: `tag: 3.1.0@sha256:...`). An empty tag means the `appVersion` of the chart (3.1.0 for chart 3.1.1) |
+| `displayName`, `image`, `tag` | Display name, image, image tag (digest pin allowed: `tag: 3.1.0@sha256:...`). An empty tag falls back to `images.tag`, then to the `appVersion` of the chart (3.1.0 for chart 3.1.1) |
 | `listed` | `true`: a start tile on the landing page. `false`: only by name through Artemis links and the API |
 | `resources`, `port`, `placement` | Pod resources, IDE port, node placement |
 | `buildSystems` | Starter projects a session may pick (launch data key `TEMPLATE`) |

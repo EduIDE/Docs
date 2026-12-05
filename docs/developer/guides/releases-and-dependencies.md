@@ -50,7 +50,7 @@ The checklist is in [`docs/development/release.md`](https://github.com/EduIDE/Ed
 2. `make generate`, `make verify-generate`, `make lint`, `make test` and `make e2e` pass. Wait for a green `ci-ok` of the push run on the release commit on `main`, because CI does not run on the tag.
 3. Update `CHANGELOG.md`. Set the chart `version` and `appVersion` and the client version to the release version.
 4. Ask the maintainer, then create the tag `vX.Y.Z` on a commit of `main`. Both workflows stop unless the tag matches and its commit is on `main`. Never force-push a tag.
-5. `images.yml` builds, scans and pushes the images. `release.yml` pushes the charts and then creates the GitHub Release, and fails when the `CHANGELOG.md` section is missing. Watch them and act on failures.
+5. `images.yml` builds, scans and pushes the images. `release.yml` pushes the charts and then creates the GitHub Release, and fails when the `CHANGELOG.md` section is missing. A release candidate takes the `Unreleased` section and may publish without notes. Watch them and act on failures.
 6. Verify on a local kind cluster with the isolated `KUBECONFIG`.
 
 Upgrade order for admins: the cluster chart `eduide-cluster` first per cluster (it carries the CRDs, additive only), then the installation chart per installation. State it in the release notes. Never roll a productive deployment during an exam period.

@@ -149,7 +149,7 @@ fatal: remote error: This session may not use github.com/<owner>/<repository> ye
 
    ![Notice in the IDE that asks to allow the session to read and push to a repository, with the button Approve](/img/student/learning/git-accounts-04-ide-notice.png)
 
-   Without the notice, open the link from the Git message and sign in to EduIDE if asked. IDE images before 3.1.0 show no notice, only the link.
+   Without the notice, open the link from the Git message and sign in to EduIDE if asked. IDE images before 3.1.0 do not use Git accounts at all, so they show neither the notice nor the link.
 
 2. The page **Allow Git access for a session?** shows the session, the repository and the requested access. Check that they are the ones you meant.
 
