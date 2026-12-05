@@ -22,8 +22,8 @@ A short map of the steps. Each step links to the page that explains it.
 
 Open `https://<service host>/`, sign in and pick a start tile.
 The landing page shows "Your sessions" for existing sessions and workspaces, and "Start new" with one tile per listed template.
-With a pool the IDE opens within about two seconds. Without one, or with a saved workspace, the start is cold: a few seconds to half a minute, mostly image pulls on a fresh node.
-Inside the IDE, File, "Back to Landing Page" returns to the landing page.
+With a pool the session is ready within about two seconds, and the IDE then loads in the browser. Without one, or with a saved workspace, the start is cold: a few seconds to half a minute, mostly image pulls on a fresh node.
+Inside the IDE, File, "Back to Landing Page" ("Back to Start Page" before IDE images 3.1.0) returns to the landing page.
 
 ## Before an exam or a course start
 

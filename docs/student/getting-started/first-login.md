@@ -9,7 +9,7 @@ description: Sign in and reach the landing page.
 
 Open the address of your installation.
 Your tutor or course page gives you the address.
-For example, at TUM it is a page under `eduide.artemis.cit.tum.de`.
+For example, at TUM it is a page under `eduide.aet.cit.tum.de`.
 
 ![Landing page of the installation](/img/student/getting-started/first-login-01-landing-login.png)
 

@@ -10,7 +10,7 @@ Git accounts are new and marked as experimental in EduIDE. Details may still cha
 :::
 
 :::info Only where your installation turns them on
-Git accounts come with EduIDE 3.1, and only installations that turn them on offer them.
+Git accounts come with EduIDE 3.1.0, and only installations that turn them on offer them.
 You have them when the profile menu on the landing page has the entry **Git accounts**.
 Without that entry, use the access token way in [Private Git Repositories](./private-repositories.md).
 :::
@@ -87,7 +87,7 @@ GitLab shows three narrower permissions: read repositories, write repositories a
 EduIDE limits the broad permission in practice:
 
 - **The token stays out of your session.** It lives in the control plane of EduIDE. Code in your session, such as a build script or a program you run, cannot read it.
-- **Git only.** EduIDE uses the account for Git commands (clone, fetch, push) and for one lookup of your user name. It does not use the platform API of GitHub or GitLab, and neither can your session.
+- **Git and a few lookups.** EduIDE uses the account for Git commands (clone, fetch, push), to look up your name and no-reply address, and to list your repositories under **Your repositories**. It does not touch issues, pull requests or settings, and your session cannot use the account for anything but Git.
 - **One repository per session.** The account is used for the repository your session was started with, and for repositories you approve for that session, see [Approve another repository](#approve-another-repository). Other repositories are read anonymously, so public ones still work.
 - **You stay in control.** You disconnect in EduIDE or revoke the access at the Git host at any time.
 
@@ -149,7 +149,7 @@ fatal: remote error: This session may not use github.com/<owner>/<repository> ye
 
    ![Notice in the IDE that asks to allow the session to read and push to a repository, with the button Approve](/img/student/learning/git-accounts-04-ide-notice.png)
 
-   Without the notice, open the link from the Git message and sign in to EduIDE if asked. The notice needs an IDE image with `eduide-session` 0.3.0 or later.
+   Without the notice, open the link from the Git message and sign in to EduIDE if asked. IDE images before 3.1.0 show no notice, only the link.
 
 2. The page **Allow Git access for a session?** shows the session, the repository and the requested access. Check that they are the ones you meant.
 
@@ -179,7 +179,7 @@ When your session starts with a repository on a connected host, EduIDE sets the 
 Your private e-mail address does not appear in your commits.
 EduIDE sets this when the session starts.
 If you connect after the start, or change your name at the host, start a new session to see the change.
-On some self-managed hosts EduIDE has no no-reply address. Then it keeps the name and e-mail from your university login.
+On some self-managed hosts EduIDE has no no-reply address. Then the e-mail address from your university login stays.
 
 ## Limits
 

@@ -24,8 +24,8 @@ Read this page before the semester starts.
 
 - **You choose what students see.** Templates can be listed (a tile on the landing page) or unlisted (reachable only from an Artemis link). See [What Instructors Can Choose](./lecturer-choices.md).
 - **Pools for lab starts.** Admins keep idle instances ready, so a lab start is fast. Tell them the time and headcount.
-- **Artemis links changed.** Artemis now passes the access token, and a repository URL with credentials, in the URL fragment instead of the query. That needs Artemis 10.8 or later. With an older Artemis, an exercise opens the IDE but may not clone itself.
-- **Experience levels** (Beginner, Advanced, Expert) work for every language and switch without a reload. `.vscode/eduide.json` still sets the starting level, and Artemis 10.4 or later writes it from the exercise setting **Online IDE Experience Level**.
+- **Artemis links changed.** Artemis now passes the access token, and a repository URL with credentials, in the URL fragment instead of the query. That needs Artemis 10.8 or later. Links from an older Artemis still work, but they are deprecated.
+- **Experience levels** (Beginner, Advanced, Expert) work for every language and switch without a reload. `.vscode/eduide.json` still sets the starting level, and Artemis 10.4 or later writes it from the exercise setting **Starting experience level in the Online IDE**.
 - **Privacy.** Logs and traces use a pseudonymous user id. See [Privacy and Data](./privacy-and-data.md).
 
 ## For admins

@@ -1,6 +1,6 @@
 ---
 title: Upgrades
-description: Migrating from EduIDE 2.x to 3.0 by parallel run, and upgrading within 3.x.
+description: Migrating from EduIDE 2.x to 3.x by parallel run, and upgrading within 3.x.
 ---
 
 # Upgrades
@@ -44,9 +44,9 @@ The full procedure is [docs/operations/migration.md](https://github.com/EduIDE/E
 
 ### Steps per installation
 
-1. **Prepare.** Install only the CRDs next to the 2.x release (`$EDUIDE_CRDS_CHART`, see the warning in [Installing EduIDE](../install/installing.md#1-cluster-chart-once-per-cluster)). The cluster chart refuses on a cluster that still has Theia Cloud CRDs. Set up the Keycloak clients ([Setting Up Keycloak](../install/keycloak.md)), including the redirect URI `https://<instance host>/oauth2/callback` for the gateway. Reserve the three hostnames ([Hostnames and Certificates](../install/certificates.md)). The new hosts differ from the old ones.
+1. **Prepare.** Install only the CRDs next to the 2.x release (`$EDUIDE_CRDS_CHART`, see the warning in [Installing EduIDE](../install/installing.md#1-cluster-chart-once-per-cluster)). The cluster chart refuses on a cluster that still has Theia Cloud CRDs. Set up the two Keycloak clients ([Setting Up Keycloak](../install/keycloak.md)), including the confidential gateway client with the redirect URI `https://<instance host>/oauth2/callback`. Reserve the three hostnames ([Hostnames and Certificates](../install/certificates.md)). The new hosts differ from the old ones.
 2. **Install the new stack** in its own namespace, with its own values. Do not touch the old stack.
-3. **Check the IDE images.** They must be 3.0 images: browser only, with the `eduide-session` extension. Older images do not receive launch data. The editions are `<language>-artemis` and `<language>-standalone`. Haskell, OCaml and Swift images no longer exist, and neither do Electron builds.
+3. **Check the IDE images.** They must be 3.x images: browser only, with the `eduide-session` extension. Older images do not receive launch data. The editions are `<language>-artemis` and `<language>-standalone`. Haskell, OCaml and Swift images no longer exist, and neither do Electron builds.
 4. **Smoke test** with test users: a start from a pool and a cold start, the IDE as owner and as a foreign user (expect 403), and the NetworkPolicy test.
 5. **Import saved workspaces** (below).
 6. **Switch** the landing page of the institution to the new stack. Watch the [runbooks](../operations/incident-response.md) and the metrics for a day.
@@ -63,7 +63,7 @@ Artemis links must start the `artemis` edition. Check them after the switch. Old
 
 An `IDEWorkspace` with `persistence.mode: volume` can adopt an existing PVC through `existingClaimName`.
 The import sets `status.lastUsed` to the import time, so the adopted data does not expire at once (default retention 14 days).
-The operator becomes controller owner of the claim, so the retention deletes the claim together with the workspace. Remove the owner reference from the PVC if the data must outlive the workspace.
+The operator makes the workspace the controller owner of the claim, so the retention deletes the claim together with the workspace. Remove the owner reference from the PVC if the data must outlive the workspace.
 The operator looks the claim up in the namespace of the workspace. A PVC of a 2.x namespace must first be recreated in the new namespace on the same volume (set the PV's reclaim policy to `Retain`, then bind a new PVC to it).
 
 For each old workspace:
@@ -95,5 +95,5 @@ Make sure no old session mounts the PVC before a new session uses it.
 - A session URL is `https://<instance host>/<instance id>/`, with a random id.
 - Webviews run on one fixed host, `webview.<instance host>`.
 - The landing page shows "Your sessions" and "Start new" tiles, and **File**, **Back to Landing Page** leads back from the IDE.
-- Artemis passes the token in the URL fragment. This needs Artemis 10.8 or newer ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)). The landing page still reads the old `?artemisToken` query and logs a deprecation warning in the browser console.
+- From Artemis 10.8 ([ls1intum/Artemis#14702](https://github.com/ls1intum/Artemis/pull/14702)), Artemis passes the token and a repository URL with credentials in the URL fragment. The landing page still reads the old `?artemisToken` and `?gitUri` query and logs a deprecation warning in the browser console.
 - Saved workspaces expire after last use, not after their creation date.

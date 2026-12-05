@@ -7,12 +7,6 @@ description: Open your exercise in EduIDE directly from Artemis.
 
 Use this path when you begin from an Artemis exercise page.
 
-:::note Artemis version
-Artemis passes your repository and access token to EduIDE from Artemis 10.8 on.
-With an older Artemis server, EduIDE starts but may not clone the exercise, and you have to clone it yourself.
-Ask your tutor if the exercise does not clone.
-:::
-
 ## 1) Start the exercise
 
 Open your exercise in Artemis and click **Start exercise**.

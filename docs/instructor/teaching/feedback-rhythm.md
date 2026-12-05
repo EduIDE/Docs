@@ -28,9 +28,9 @@ of "the system didn't tell me anything" is work that never left the session.
 
 - Commit and push at the end of every session, even if the work is unfinished.
 - Pushing is how you ask for feedback. It is not a submission ceremony.
-- A saved workspace keeps your files between sessions, a temporary one loses
-  them when the session ends (also after 60 minutes without input, the default), and in both cases only pushed work
-  reaches Artemis.
+- A saved workspace keeps your files between sessions. A temporary session
+  loses them when it ends, also after 60 minutes without input (the default).
+  Only pushed work reaches Artemis.
 
 Say it again in week two.
 

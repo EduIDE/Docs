@@ -30,7 +30,7 @@ Write the commit message for a reader who does not know the change: what changed
 
 ## Changelog
 
-Every released repository keeps a `CHANGELOG.md`. Add user-facing changes under `## [Unreleased]`, grouped as features, fixes, security, dependencies and breaking changes, with the pull request link. The release moves that section under the new version. In every repository except the control plane, the release workflow copies it into the GitHub Release. See [Releases and Dependencies](/developer/guides/releases-and-dependencies).
+Every released repository keeps a `CHANGELOG.md`. Add user-facing changes under `## [Unreleased]` with the pull request link. The release moves that section under the new version, and the release workflow uses it as the notes of the GitHub Release. See [Releases and Dependencies](/developer/guides/releases-and-dependencies).
 
 ## Tags and versions
 
@@ -39,7 +39,7 @@ Tags are `vX.Y.Z` (`vX.Y.Z-rc.N` for a release candidate). A `tag-format` workfl
 ## Checks in CI
 
 - The build and test workflow of the repository. The control plane runs lint, tests, generated-code and contract checks, image builds and Trivy. The job `ci-ok` fails when any job fails.
-- `dependency-review` on pull requests, in the repositories that have it (EduIDE, scorpio, EduIDE-shared-cache).
+- `dependency-review` on pull requests, in the repositories that have it (EduIDE, scorpio, EduIDE-shared-cache, theia-scale-tests).
 - Renovate proposes dependency updates through the shared preset `renovate-config.json` of the [.github](https://github.com/EduIDE/.github) repository. It never automerges.
 
 ## Docs

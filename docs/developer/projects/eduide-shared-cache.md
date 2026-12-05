@@ -8,7 +8,7 @@ sidebar_label: EduIDE Shared Cache
 The **EduIDE Shared Cache** repository provides an HTTP build cache server for **Gradle** and **Bazel** on Kubernetes. It implements the Gradle HTTP build cache API and the Bazel HTTP remote cache (action cache and content-addressable store), so sessions and CI pipelines can share build outputs.
 
 :::note Not in use
-No installation runs the cache today, and the `eduide` 3.x chart does not deploy it. The Java language images still read `BUILD_CACHE_ENABLED`, `BUILD_CACHE_URL` and `BUILD_CACHE_PUSH` (`images/java-*/gradle/remote-cache.gradle` in [EduIDE](/developer/projects/eduide)), so a session reaches the cache only when its template sets these variables.
+No installation runs the cache today, and the `eduide` 3.x chart does not deploy it. The Java and C language images still read `BUILD_CACHE_ENABLED`, `BUILD_CACHE_PUSH` and `BUILD_CACHE_URL` (Gradle, `images/java-*/gradle/remote-cache.gradle`) or `BAZEL_BUILD_CACHE_URL` (Bazel, `images/c/entrypoint.sh`) in [EduIDE](/developer/projects/eduide), so a session reaches the cache only when its template sets these variables.
 :::
 
 ## Features

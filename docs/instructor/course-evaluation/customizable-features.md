@@ -54,7 +54,7 @@ An exercise can choose the level students start at. Put a file named `.vscode/ed
 { "level": "beginner" }
 ```
 
-In Artemis 10.4 or later you can instead set **Online IDE Experience Level** in the exercise, next to the online IDE image.
+In Artemis 10.4 or later you can instead set **Starting experience level in the Online IDE** in the exercise, below the online IDE image.
 Artemis then writes this file into every student repository it creates afterwards.
 
 The file sets the starting level only. Once a student picks a level themselves, their choice wins over the file. The choice is stored in the session, so a new session starts from the file again. The file cannot lock students to a level.

@@ -35,7 +35,7 @@ NetworkPolicies are part of the chart ([ADR 0019](https://github.com/EduIDE/EduI
 - Session egress: DNS to `kube-system` and the internet, without private and link-local ranges (`networkPolicy.sessionEgressDeny`). Add the pod and node ranges of your cluster to `sessionEgressExtraDeny` if they are public, also IPv6. `sessionEgress` replaces the default rules.
 - No Role of the chart grants `pods/exec`, `pods/attach`, `pods/portforward` or `*` rules.
 
-This works only if the CNI enforces NetworkPolicies. Run the smoke test from [Installing EduIDE](../install/installing.md#verify) after every installation and CNI change. If a cluster does not enforce policies, do not release the deployment.
+This works only if the CNI enforces NetworkPolicies. Run the smoke test from [Installing EduIDE](../install/installing.md#verify) after every installation and CNI change. If a cluster does not enforce policies, do not release the installation.
 
 ## 4. Launch data is an allowlist
 
@@ -45,7 +45,7 @@ Users and Artemis pass data to a session, such as a repository URL or a token ([
 - `GIT_URI` and `ARTEMIS_URL` must be `https` and their host must be in `config.allowedHosts`. A Git account provider host counts for `GIT_URI` only.
 - User name and e-mail come from the verified token, not from the request.
 - The service writes the data into a Secret owned by the session. The operator pushes it once to the agent, which keeps it in memory. It never appears in the object spec, logs, traces, metrics or status.
-- A repository URL with credentials (the Artemis case) is accepted only for keys with `allowCredentials`, set through `templateDefaults.gitUriAllowCredentials` for templates that Artemis opens.
+- A repository URL with credentials (the Artemis case) is accepted only for keys with `allowCredentials`, set through `gitUriAllowCredentials` on the templates that Artemis opens ([Templates and Pools](../platform/templates-and-pools.md#launch-data-and-allowed-hosts)).
 
 Encryption of Secrets at rest in etcd is a cluster setting. Turn it on.
 

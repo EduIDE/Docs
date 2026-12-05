@@ -32,7 +32,7 @@ All repositories also use the org `.github` repository through moving refs (`@v1
 
 ## The control plane release
 
-One tag `vX.Y.Z` on a commit of `main` versions everything in EduIDE-control-plane. The tag push starts `images.yml` and `release.yml`; there is no dispatched release and no GitHub Release object:
+One tag `vX.Y.Z` on a commit of `main` versions everything in EduIDE-control-plane. The tag push starts `images.yml` and `release.yml`. There is no dispatched release:
 
 | Artifact | Where |
 | --- | --- |
@@ -40,6 +40,7 @@ One tag `vX.Y.Z` on a commit of `main` versions everything in EduIDE-control-pla
 | Charts `eduide-control-plane-crds`, `eduide-control-plane`, `eduide-landing-page` | `oci://ghcr.io/eduide/eduide-control-plane/charts` |
 | OpenAPI spec | `api/openapi/v1.yaml`, semantic spec version |
 | TypeScript client `@eduide/control-plane-client` | `clients/typescript` (no workflow publishes it to npm yet) |
+| GitHub Release `vX.Y.Z` | Created by `release.yml` after the charts, with the `CHANGELOG.md` section as notes |
 
 Up to 0.2.5 the control plane had its own version line. Since 3.1.0 it carries the EduIDE version, and the installation chart pins the matching control plane charts.
 
@@ -49,20 +50,20 @@ The checklist is in [`docs/development/release.md`](https://github.com/EduIDE/Ed
 2. `make generate`, `make verify-generate`, `make lint`, `make test` and `make e2e` pass. Wait for a green `ci-ok` of the push run on the release commit on `main`, because CI does not run on the tag.
 3. Update `CHANGELOG.md`. Set the chart `version` and `appVersion` and the client version to the release version.
 4. Ask the maintainer, then create the tag `vX.Y.Z` on a commit of `main`. Both workflows stop unless the tag matches and its commit is on `main`. Never force-push a tag.
-5. `images.yml` builds, scans and pushes the images, and `release.yml` pushes the charts. Watch them and act on failures.
+5. `images.yml` builds, scans and pushes the images. `release.yml` pushes the charts and then creates the GitHub Release, and fails when the `CHANGELOG.md` section is missing. Watch them and act on failures.
 6. Verify on a local kind cluster with the isolated `KUBECONFIG`.
 
 Upgrade order for admins: the cluster chart `eduide-cluster` first per cluster (it carries the CRDs, additive only), then the installation chart per installation. State it in the release notes. Never roll a productive deployment during an exam period.
 
 ## The IDE images release
 
-EduIDE releases the images with `release.yml`, run by hand with the version (`gh workflow run release.yml -f version=3.0.0`). It creates a draft GitHub Release from the `CHANGELOG.md` section, builds all images with the version as tag, checks that every image exists for amd64 and arm64 and then publishes the release.
+EduIDE releases the images with `release.yml`, run by hand with the version (`gh workflow run release.yml -f version=3.1.0`). It creates a draft GitHub Release from the `CHANGELOG.md` section, builds all images with the version as tag, checks that every image exists for amd64 and arm64 and then publishes the release.
 
 The base image builds `eduide-session` from the control plane repository at the commit in `EDUIDE_SESSION_COMMIT` of `images/base-ide/BaseDockerfile`. Move that commit to the control plane release commit before you release the images.
 
 ## The installation chart
 
-The installation chart `eduide` in EduIDE-Helm installs one installation per namespace. It depends on the control plane chart and the landing page chart, and its `appVersion` is the IDE image tag (`images.tag` defaults to it). Chart version and IDE version can differ: chart 3.0.3 pins IDE images 3.0.1. A bare install without overrides pins every image, so nothing floats. See the chart reference in [Installing](/admins/install/installing) for how admins install it.
+The installation chart `eduide` in EduIDE-Helm installs one installation per namespace. It depends on the control plane chart and the landing page chart, and its `appVersion` is the IDE image tag (`images.tag` defaults to it). Chart version and IDE version can differ: chart 3.1.1 pins IDE images 3.1.0. A bare install without overrides pins every image, so nothing floats. See the chart reference in [Installing](/admins/install/installing) for how admins install it.
 
 EduIDE-deployment pins the chart version of each installation in `spec.platform.chartVersion` of `environments/<host>/env.yaml`.
 
@@ -88,6 +89,7 @@ Skip every step that has no unreleased changes. A release of a leaf usually need
 | EduIDE-Helm | The installation chart `eduide` and the cluster chart `eduide-cluster` (OCI) | `vX.Y.Z` (chart version) |
 | EduIDE-shared-cache | Chart `eduide-shared-cache` (OCI) and the `gradle-cache` image, both with the release version | `vX.Y.Z` |
 | eduide-keycloak-theme | JAR and checksum release assets | `vX.Y.Z` |
+| EduIDE-Browser-Extension | `open-in-eduide.zip` release asset | `vX.Y.Z` |
 | EduIDE-deployment | Not released | none |
 
 Use strict semver: a breaking change is a major release. Tags are `vX.Y.Z`, with `-rc.N` for release candidates. Release candidates never go to Open VSX.

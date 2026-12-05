@@ -10,7 +10,7 @@ The **EduIDE Image Mannheim** repository is TH Mannheim's IDE image for the cour
 It is published as `ghcr.io/eduide/eduide-image-mannheim/java-25`.
 
 :::note Built for the Java stack
-The Mannheim installation still runs the Java stack (chart 2.x). The `Dockerfile` builds on the EduIDE test build `pr-221`, and the smoke test checks for the 2.x extensions `data-bridge` and `theia-cloud-monitor`. The repository has no release yet.
+The Mannheim installation still runs the Java stack (chart 2.x) and uses the image `eduide/thm-java-25` of the EduIDE 2.x build, not this one. The `Dockerfile` builds on the EduIDE test build `pr-221`, and the smoke test checks for the 2.x extensions `data-bridge` and `theia-cloud-monitor`. The repository has no release yet.
 :::
 
 ## What it shows
@@ -25,7 +25,7 @@ The image tag is the release version of this repository, cut with `release.yml`.
 
 ## Using the image in an installation
 
-Add the image as a template in the installation's values. The installation chart turns an image name without a tag into `ghcr.io/eduide/<name>:<chart appVersion>`, so give the full path with a tag, for example `ghcr.io/eduide/eduide-image-mannheim/java-25:<version>`. See [Templates and Pools](/admins/platform/templates-and-pools).
+Add the image as a template in the installation's values. The installation chart turns an image name without a tag into `ghcr.io/eduide/<name>:<tag>`, where the tag is the template's `tag`, else `images.tag`, else the chart `appVersion`, so give the full path with a tag, for example `ghcr.io/eduide/eduide-image-mannheim/java-25:<version>`. See [Templates and Pools](/admins/platform/templates-and-pools).
 
 A workspace belongs to a template. In an installation with saved workspaces, keep the template name and change only the image.
 

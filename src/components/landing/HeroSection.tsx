@@ -22,7 +22,7 @@ export default function HeroSection() {
           A browser-based development environment designed for education, with zero setup and seamless course integration.
         </p>
         <div className={styles.heroActions}>
-          <Button variant="primary" to="https://theia.artemis.cit.tum.de/" target="_blank">
+          <Button variant="primary" to="https://eduide.aet.cit.tum.de/" target="_blank">
             Get Started
           </Button>
           <Button variant="secondary" to="/student/intro">

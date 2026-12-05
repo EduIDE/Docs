@@ -19,7 +19,7 @@ Before adopting EduIDE for a course, a few conditions should be true.
 
 A course that uses Artemis, or evaluates it seriously, is a good fit for EduIDE.
 EduIDE integrates with Artemis through its Artemis and Scorpio extensions, so exercise and IDE form one workflow.
-Artemis passes the repository and an access token to EduIDE, which needs Artemis 10.8 or later.
+Artemis passes the repository and an access token to EduIDE, in the URL fragment from Artemis 10.8 on.
 
 That alone is no reason to adopt EduIDE, but the fit is usually stronger with Artemis than with other learning platforms.
 

@@ -17,7 +17,6 @@ EduIDE has real advantages and real constraints.
 - Saved workspaces are deleted after a number of days without use (14 by default). They are not a backup.
 - Sessions with a saved workspace never use a pool, so they start more slowly.
 - The experience level resets to the starting level in every new session. `.vscode/eduide.json` sets the starting level, and students pick another level again.
-- The automatic clone from Artemis needs Artemis 10.8 or later.
 - The control plane is new in 3.0.0 and still in active development, so expect bugs.
 - Capacity is finite. Large starts need planning.
 

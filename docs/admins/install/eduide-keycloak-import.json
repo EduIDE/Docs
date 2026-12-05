@@ -12,8 +12,7 @@
       "serviceAccountsEnabled": false,
       "rootUrl": "https://eduide.example.org",
       "redirectUris": [
-        "https://eduide.example.org/*",
-        "https://instance.eduide.example.org/oauth2/callback"
+        "https://eduide.example.org/*"
       ],
       "webOrigins": ["https://eduide.example.org"],
       "attributes": {

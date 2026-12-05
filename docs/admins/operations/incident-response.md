@@ -69,7 +69,7 @@ kubectl -n <ns> get events --sort-by=.lastTimestamp | tail -30
 | Pool scaler down or overridden | Annotation `scaler-mode` or `scaler-override` on the `IDEPool`, no scaler pod | Restart the scaler or remove the annotation |
 | Capacity pressure | `eduide_capacity_pressure` is 1, pods unschedulable | Add nodes or quota. The operator keeps pools of that node pool at 0 idle and fails sessions with `capacity-exhausted` after 45 seconds |
 | Idle instances not ready | `idleStarting` high | Image pull slow or failing: check the registry and enable prepull (`config.placement.prepull.enabled`). Agent not ready: check the agent log |
-| `maxInstances` reached | `replicas` equals `maxInstances` | Raise `maxInstances` |
+| `maxInstances` reached | `replicas` plus `claimed` equals `maxInstances` | Raise `maxInstances` |
 | Session has a saved workspace | `startStrategy: cold` | Expected, saved workspaces always start cold |
 | Lost claims | `eduide_claim_total{result="conflict"}` very high | Normal in a burst. If it stays high, report it |
 
@@ -120,7 +120,7 @@ The route status shows `Accepted` and `ResolvedRefs` when the gateway took it.
 | Cause | Sign | Fix |
 |---|---|---|
 | Too many routes at once | Many `idle_starting`, route `Accepted` lags | Raise `minIdle` stepwise and well before the exam |
-| Total route count too high | Hundreds of routes, several deployments on one gateway | Lower `maxInstances` and idle targets |
+| Total route count too high | Hundreds of routes, several installations on one gateway | Lower `maxInstances` and idle targets |
 | Gateway pods short on memory or CPU | Restarts, OOM | Raise the Envoy Gateway resources (cluster admin) |
 | Route not accepted | `status.parents` shows a reason | Check `gateway.name`, `gateway.namespace`, `gateway.sectionName` and the listener hostnames |
 | 503 while the pod is ready | The Service has no endpoint yet | `kubectl -n <ns> get endpoints ide-<instance>`, wait for readiness |

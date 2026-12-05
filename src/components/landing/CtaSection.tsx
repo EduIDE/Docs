@@ -12,7 +12,7 @@ export default function CtaSection() {
       <div className={styles.ctaActions}>
         <Button
           variant="primary"
-          to="https://theia.artemis.cit.tum.de/"
+          to="https://eduide.aet.cit.tum.de/"
           target="_blank"
         >
           Get Started

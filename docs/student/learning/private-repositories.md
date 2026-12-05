@@ -10,7 +10,7 @@ In the Artemis edition, Artemis handles your repository and login, and you do no
 See [Artemis or Standalone?](../getting-started/artemis-or-standalone.md) if you are not sure which one you use.
 
 :::info Does your landing page offer Git accounts?
-From EduIDE 3.1 on, some installations let you connect your GitHub or GitLab account once.
+From EduIDE 3.1.0 on, some installations let you connect your GitHub or GitLab account once.
 Then you do not need a token: open your private repository from a link and push without typing anything.
 Look for the entry **Git accounts** in the profile menu (your avatar, top right) of the landing page. Git accounts are experimental.
 If the dialog lists your Git host, read [Connect Your GitHub or GitLab Account](./connect-git-account.md) instead of this page.
@@ -98,7 +98,7 @@ EduIDE clones the repository into your project folder, and you see "Cloned ... i
 The button only works in an empty workspace.
 If the project folder already has files, EduIDE says so and clones nothing.
 
-:::tip A link opens public repositories only
+:::tip Without Git accounts, a link opens public repositories only
 A link from your tutor can clone a public repository for you.
 For a private repository, the clone fails with "Could not clone ...: it is private or does not exist."
 Use **Clone Repository** in the same session as described above.
