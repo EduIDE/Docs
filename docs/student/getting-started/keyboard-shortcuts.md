@@ -53,9 +53,13 @@ In the app window, the usual shortcuts work:
 
 ### Option 2: full screen with all shortcuts
 
-Choose **View > Full Screen with All Shortcuts**, or run **Full Screen with All Shortcuts** from the command palette.
+Choose **View > Appearance > Full Screen with All Shortcuts**, or run **Full Screen with All Shortcuts** from the command palette.
 This works in Chrome and Edge only.
 You get the same shortcuts as in the app.
+
+Chrome and Edge may ask once for permission to use the keyboard (Keyboard Lock).
+Allow it.
+If you decline, full screen still works, but the browser keeps its shortcuts.
 
 Hold Esc to leave full screen.
 
