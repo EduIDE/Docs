@@ -14,7 +14,7 @@ sidebar_label: EduIDE Control Plane
 | `cmd/`, `internal/` | The Go binaries `operator`, `service`, `authz`, `agent`, `git-proxy` (from 3.1.0) and `usage-export` |
 | `api/` | The contracts: CRD types, the REST API ([`openapi/v1.yaml`](https://github.com/EduIDE/EduIDE-control-plane/blob/main/api/openapi/v1.yaml)) and the agent protocol |
 | `pool-scaler/` | The pool scaler, its own Go module |
-| `landing-page/` | The landing page with the status page and the admin panel |
+| `landing-page/` | The landing page with the status page and the admin panel. It is installable as an app (`public/manifest.webmanifest`); sessions then open in the app window, where the IDE gets Ctrl/Cmd+W and the other browser shortcuts |
 | `extensions/eduide-session/` | The IDE extension that receives the launch data and reports activity |
 | `clients/typescript/` | The generated TypeScript client of the REST API |
 | `charts/` | Helm charts for the CRDs, the control plane and the landing page |

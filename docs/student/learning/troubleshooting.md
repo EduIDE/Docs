@@ -15,6 +15,7 @@ description: Common problems when you start or use EduIDE, and what to do.
 | "Repositories from ... cannot be opened here" | Your installation does not trust that host. Ask your tutor for a link to an approved repository. |
 | "Your login expired" | Reload the page and sign in again. |
 | The IDE looks frozen or the terminal is gone | Reload the browser tab. The session runs on the server and the tab is only a view of it. |
+| Ctrl/Cmd+W closed the IDE tab instead of a file | In a browser tab, the browser keeps Ctrl/Cmd+W. Open the session again from the landing page, it keeps running. Close files with Alt+W, or see [Keyboard Shortcuts](../getting-started/keyboard-shortcuts) for the installed app and full screen. |
 | The session stopped | See [When Your Session Ends](../getting-started/session-timeout.md). |
 | The exercise did not clone | One cause is a project folder that already has files. See [Start from Artemis](../getting-started/start-from-artemis.md#4-wait-for-the-clone). If the folder was empty, tell your tutor. |
 | Git does not accept your password, or says "Authentication failed" | Use an access token instead of your password. See [Private Git Repositories](./private-repositories.md#if-something-goes-wrong). |

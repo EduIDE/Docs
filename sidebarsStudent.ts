@@ -15,6 +15,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/workspaces',
         'getting-started/your-environments',
         'getting-started/workspace-tour',
+        'getting-started/keyboard-shortcuts',
         'getting-started/session-timeout',
       ],
     },

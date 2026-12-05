@@ -52,7 +52,7 @@ Your university or course runs its own installation, so the address, the login a
 4. [Languages and Starter Projects](./getting-started/languages-and-templates.md)
 5. [Saved Workspaces and Temporary Sessions](./getting-started/workspaces.md)
 6. [Your Sessions](./getting-started/your-environments.md)
-7. [IDE Tour](./getting-started/workspace-tour.md)
+7. [IDE Tour](./getting-started/workspace-tour.md), [Keyboard Shortcuts](./getting-started/keyboard-shortcuts.md)
 8. [When Your Session Ends](./getting-started/session-timeout.md)
 9. [Assignment Workflow](./learning/assignment-workflow.md), [Submission Checklist](./learning/submission-checklist.md), [Private Git Repositories](./learning/private-repositories.md)
 10. [Troubleshooting](./learning/troubleshooting.md), [Privacy](./learning/privacy.md), [Get Help](./learning/get-help.md)
