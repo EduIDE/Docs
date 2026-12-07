@@ -15,6 +15,8 @@ The IDE never receives them, so it cannot react to them.
 
 Ctrl/Cmd+W closes the browser tab, not a file.
 Before it does, EduIDE asks "Leave site?", so you do not lose your session by accident.
+This question is new in 3.2.0.
+To ask only when you have unsaved changes, set `application.confirmExit` to `ifRequired` in **File > Preferences > Settings**.
 If the tab closes anyway, open the session again from the landing page; it keeps running on the server.
 
 The first time you open EduIDE in a browser, a tip about this appears for 15 seconds.
@@ -44,8 +46,10 @@ You have two options.
 ### Option 1: install EduIDE as an app
 
 In Chrome or Edge, install EduIDE as an app.
+Since 3.2.0, the landing page is installable.
 On the landing page, click the install icon in the address bar.
 You can also open the browser menu and choose **Install EduIDE**, or **Save and share > Install page as app**.
+Sessions you start or open from the installed landing page open in the same app window.
 
 In the app window, the usual shortcuts work:
 

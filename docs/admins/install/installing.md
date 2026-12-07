@@ -147,6 +147,8 @@ The `values.yaml` of the installation chart and of its subchart `eduide-control-
 | `...config.capacity.exhaustedAfter` | How long a session waits for room before it fails (default 45 s). |
 | `...config.telemetry.otlpEndpoint` | OTLP endpoint for traces. |
 | `...config.rateLimit.launchesPerMinute` | Launch rate per user (default 10). |
+| `eduide-landing-page.config.instanceHost` | Optional. The instance host. When set, "Sign out" on the landing page signs out of the instance host first and then at Keycloak, so no login stays behind in the browser. |
+| `eduide-landing-page.config.footerLinks.attribution.version` | The version in the landing page footer. The chart fills it from the landing page image tag. A value you set wins, and an empty value hides the version. |
 | `templates` | The templates this installation offers, picked from the chart's `catalog`. See [Templates and Pools](../platform/templates-and-pools.md). |
 
 Image prepull on every IDE node (`placement.prepull.enabled`) matters: a cold start without it can wait for image pulls for a long time.

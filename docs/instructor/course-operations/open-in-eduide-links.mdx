@@ -139,4 +139,5 @@ The badge image is hosted with this documentation at `https://eduide.github.io/D
 
 The experimental [Open in EduIDE browser extension](https://github.com/EduIDE/EduIDE-Browser-Extension) for Chrome and Edge builds the link for you.
 On GitHub it adds **Open in EduIDE** to the **Code** menu. Its toolbar button opens the current repository from GitHub, GitLab and Gitea or Forgejo, and from the Git hosts your installation announces for Git accounts.
+Known issue in 3.2.0: the extension reads `/config.js` to learn the Git hosts of an installation, and that file answers 404 on installations that run the Go control plane (3.x). The extension then cannot add its button for the hosts of your installation. It is not fixed in 3.2.0.
 It is not in the Chrome Web Store yet: students install it from the latest release, as its README describes.
