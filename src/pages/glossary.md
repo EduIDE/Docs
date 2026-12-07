@@ -30,6 +30,7 @@ The German column holds the wording of the German UI.
 | **Edition** | - | Flavour of a language image: `artemis` (with the Artemis extension) or `standalone`. A template points to one edition of one language image. | `<lang>-<edition>` image tag | variant |
 | **Starter project** | Startprojekt | Example project inside an image that a session can open (for example Web or Node.js). | `variants`, `TEMPLATE` (image env) | project template, template |
 | **Installation** | Installation | One EduIDE setup with its own hosts, Keycloak realm and templates, in one namespace. | `environments/<host>` (deployment repo), `config.deployment` (Helm) | tenant, environment (in prose) |
+| **Announcement** | Ankündigung | A message admins publish in the admin panel, for example a maintenance. The landing page shows it as a banner to every visitor; optionally sessions get it as an IDE notification. From 3.3.0. | `Announcement`, `/admin/announcements` | notice (for the object), banner (for the object), news |
 
 ## Starting and stopping
 
