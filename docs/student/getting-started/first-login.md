@@ -43,7 +43,7 @@ The footer of the landing page shows the version of your installation, for examp
 Sign out in the profile menu, then sign in with the other account.
 Since 3.2.0, opening a session then works with the new account.
 If you still see "403 Access denied", you signed in with the same account again, or with an account that does not own the session.
-The page names the cause and links the sign-out of the session host.
+The page names the cause and links the sign-out of the instance host.
 Sign out there, then sign in with the right account.
 
 ## Next step
