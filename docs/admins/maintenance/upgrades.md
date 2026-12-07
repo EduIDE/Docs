@@ -23,6 +23,15 @@ helm upgrade eduide $EDUIDE_CHART --version $EDUIDE_VERSION \
 3. Upgrade the cluster chart. Changes are additive, and several installations share the CRDs. Older operators ignore unknown fields.
 4. Upgrade one installation, run the checks from [Installing EduIDE](../install/installing.md#verify), then the next.
 
+### 3.2.0
+
+- The CRDs and the REST API did not change. Upgrade in the usual order.
+- The landing page is installable as an app and shows the version in its footer, taken from the image tag. Override it with `eduide-landing-page.config.footerLinks.attribution.version`, or set an empty value to hide it.
+- Set `eduide-landing-page.config.instanceHost` to your instance host, so "Sign out" also signs out of the instance host. Without it, a user who switches accounts can still see a 403 page that links the sign-out of the instance host.
+- The IDE asks before the tab closes (`application.confirmExit`). Tell your instructors.
+- Known issue: the browser extension reads `/config.js`, which answers 404 on installations with the Go control plane. Not fixed in 3.2.0.
+- Release notes: [EduIDE](https://github.com/EduIDE/EduIDE/releases/tag/v3.2.0), [EduIDE-control-plane](https://github.com/EduIDE/EduIDE-control-plane/releases/tag/v3.2.0), [EduIDE-Helm](https://github.com/EduIDE/EduIDE-Helm/releases/tag/v3.2.0).
+
 Running sessions survive an upgrade. The operator, service and authz restart with a rolling update. The service and authz keep serving for 90 seconds after termination starts, until Envoy drops them from its endpoints.
 Changing IDE images (`images.tag` or a template `tag`) affects new sessions only. Running sessions keep their image.
 Templates that you pin by digest need a new digest per release.

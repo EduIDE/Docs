@@ -40,6 +40,16 @@ EduIDE 3.1.0 adds Git accounts as an experimental feature. It is off by default.
 Installations that enable it let students connect a GitHub or GitLab account once, pick their repositories on the landing page or open them from a link, and push without a token.
 See [Open a Repository from a Link](./open-in-eduide-links.mdx#git-accounts), the [student guide](/student/learning/connect-git-account) and the [admin guide](/admins/platform/git-accounts).
 
+## 3.2.0: install as an app and safer closing
+
+- **Install as an app.** Students can install the landing page as an app in Chrome or Edge. In the app window, Ctrl/Cmd+W, +N and +Shift+T work in the IDE, and sessions open in the same window.
+- **A question before the tab closes.** The browser now asks "Leave site?" when a student closes the IDE tab or presses Ctrl/Cmd+W. This is new and intended, not an error. Tell your students. In a browser tab, Alt+W closes the current file. See [Keyboard Shortcuts](/student/getting-started/keyboard-shortcuts).
+- **Account switching works.** Students who sign out and in with another account no longer get a 403 when they open a session.
+- **Version in the footer.** The landing page footer shows the release, for example "EduIDE 3.2.0".
+
+Admins: see [Upgrades](/admins/maintenance/upgrades) for the new `instanceHost` value.
+Release notes: [EduIDE 3.2.0](https://github.com/EduIDE/EduIDE/releases/tag/v3.2.0), [EduIDE-control-plane 3.2.0](https://github.com/EduIDE/EduIDE-control-plane/releases/tag/v3.2.0) and [EduIDE-Helm 3.2.0](https://github.com/EduIDE/EduIDE-Helm/releases/tag/v3.2.0).
+
 ## What stays the same
 
 - Grading, feedback and course management stay in Artemis.
